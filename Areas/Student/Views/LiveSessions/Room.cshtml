@@ -1,0 +1,173 @@
+@{
+    Layout = null;
+    var session = ViewBag.Session as LMS.Models.Entities.LiveSession;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>بث مباشر: @session?.Title</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #1a1a2e; color: #fff; overflow: hidden; font-family: system-ui, sans-serif; }
+        .room-container { display: flex; height: 100vh; }
+        .video-area { flex: 1; display: flex; flex-direction: column; padding: 10px; }
+        .video-grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; overflow-y: auto; }
+        .video-card { background: #16213e; border-radius: 12px; position: relative; overflow: hidden; min-height: 200px; }
+        .video-card video { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+        .video-card .user-label { position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.6); padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; }
+        .chat-area { width: 320px; background: #16213e; display: flex; flex-direction: column; border-left: 1px solid rgba(255,255,255,0.1); }
+        .chat-header { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); font-weight: bold; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 10px; }
+        .chat-message { margin-bottom: 10px; }
+        .chat-message .sender { font-weight: bold; font-size: 0.8rem; color: #0d6efd; }
+        .chat-message .text { font-size: 0.9rem; margin-top: 2px; }
+        .chat-message .time { font-size: 0.7rem; color: rgba(255,255,255,0.4); }
+        .chat-input { padding: 10px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 8px; }
+        .chat-input input { flex: 1; background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 10px; border-radius: 8px; }
+        .chat-input button { background: #0d6efd; border: none; color: #fff; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+        .controls-bar { display: flex; justify-content: center; gap: 12px; padding: 15px; background: rgba(0,0,0,0.3); }
+        .controls-bar .btn { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .btn-control { background: rgba(255,255,255,0.15); color: #fff; border: none; }
+        .btn-control:hover { background: rgba(255,255,255,0.25); }
+    </style>
+</head>
+<body>
+    <div class="room-container">
+        <div class="video-area">
+            <div class="d-flex justify-content-between align-items-center mb-2 px-2">
+                <div>
+                    <h6 class="mb-0 fw-bold">@session?.Title</h6>
+                    <small class="text-muted">@session?.Course?.Title</small>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="badge bg-danger rounded-pill">مباشر</span>
+                    <span class="small text-muted" id="participantCount">0 مشارك</span>
+                    <a asp-action="Index" class="btn btn-sm btn-outline-light">خروج</a>
+                </div>
+            </div>
+            <div class="video-grid" id="videoGrid"></div>
+            <div class="controls-bar">
+                <button class="btn btn-control" id="toggleMic" title="المايك"><i class="bi bi-mic-fill"></i></button>
+                <button class="btn btn-control" id="toggleCam" title="الكاميرا"><i class="bi bi-camera-video-fill"></i></button>
+                <button class="btn btn-control" id="toggleChat" title="الشات"><i class="bi bi-chat-dots"></i></button>
+            </div>
+        </div>
+        <div class="chat-area" id="chatArea">
+            <div class="chat-header"><i class="bi bi-chat-dots ms-2"></i>المحادثة</div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="اكتب رسالة..." />
+                <button id="sendChat"><i class="bi bi-send"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script>
+        const sessionId = @session?.Id;
+        const isHost = false;
+        const participants = {};
+        let localStream = null;
+        let peerConnections = {};
+        let isMicOn = true;
+        let isCamOn = true;
+        const config = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+        const connection = new signalR.HubConnectionBuilder().withUrl("/hubs/livesession").withAutomaticReconnect().build();
+
+        async function init() {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                addLocalVideo();
+            } catch (e) {
+                try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); addLocalVideo(); } catch (e2) { console.error("No media"); }
+            }
+            await connection.start();
+            await connection.invoke("JoinSession", sessionId);
+        }
+
+        function addLocalVideo() {
+            const card = createVideoCard('local', 'أنت', true);
+            card.querySelector('video').srcObject = localStream;
+            document.getElementById('videoGrid').appendChild(card);
+        }
+
+        function createVideoCard(userId, name, isLocal = false) {
+            const card = document.createElement('div');
+            card.className = 'video-card'; card.id = `card_${userId}`;
+            card.innerHTML = `<video playsinline autoplay ${isLocal ? 'muted' : ''}></video><div class="user-label">${name}</div>`;
+            return card;
+        }
+
+        async function createPeerConnection(userId) {
+            const pc = new RTCPeerConnection(config);
+            peerConnections[userId] = pc;
+            if (localStream) localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+            pc.onicecandidate = e => { if (e.candidate) connection.invoke("SendIceCandidate", sessionId, userId, JSON.stringify(e.candidate)); };
+            pc.ontrack = e => {
+                let card = document.getElementById(`card_${userId}`);
+                if (!card) { card = createVideoCard(userId, `مشارك ${userId}`); document.getElementById('videoGrid').appendChild(card); }
+                card.querySelector('video').srcObject = e.streams[0];
+            };
+            pc.onconnectionstatechange = () => {
+                if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
+                    const card = document.getElementById(`card_${userId}`); if (card) card.remove(); delete peerConnections[userId];
+                }
+            };
+            return pc;
+        }
+
+        connection.on("UserJoined", async (data) => {
+            participants[data.userId] = data; updateParticipantCount();
+            const pc = await createPeerConnection(data.userId);
+            const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+            await connection.invoke("SendOffer", sessionId, data.userId, JSON.stringify(offer));
+        });
+        connection.on("ReceiveOffer", async (data) => {
+            let pc = peerConnections[data.fromUserId]; if (!pc) pc = await createPeerConnection(data.fromUserId);
+            await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(data.offer)));
+            const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
+            await connection.invoke("SendAnswer", sessionId, data.fromUserId, JSON.stringify(answer));
+        });
+        connection.on("ReceiveAnswer", async (data) => {
+            const pc = peerConnections[data.fromUserId]; if (pc) await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(data.answer)));
+        });
+        connection.on("ReceiveIceCandidate", async (data) => {
+            const pc = peerConnections[data.fromUserId]; if (pc) await pc.addIceCandidate(new RTCIceCandidate(JSON.parse(data.candidate)));
+        });
+        connection.on("UserLeft", (data) => {
+            const card = document.getElementById(`card_${data.userId}`); if (card) card.remove();
+            if (peerConnections[data.userId]) { peerConnections[data.userId].close(); delete peerConnections[data.userId]; }
+            delete participants[data.userId]; updateParticipantCount();
+        });
+        connection.on("ReceiveChatMessage", (data) => {
+            const div = document.createElement('div'); div.className = 'chat-message';
+            div.innerHTML = `<div class="sender">${escapeHtml(data.fullName)}</div><div class="text">${escapeHtml(data.message)}</div><div class="time">${escapeHtml(String(data.timestamp ?? ''))}</div>`;
+            document.getElementById('chatMessages').appendChild(div);
+            div.scrollIntoView({ behavior: 'smooth' });
+        });
+        connection.on("UserMuted", (data) => {
+            if (data.userId === parseInt(document.querySelector('[data-user-id]')?.dataset.userId)) {
+                localStream.getAudioTracks().forEach(t => t.enabled = false); isMicOn = false; updateMicButton();
+            }
+        });
+
+        function escapeHtml(text) { const d = document.createElement('div'); d.textContent = text; return d.innerHTML; }
+        function updateParticipantCount() { document.getElementById('participantCount').textContent = `${Object.keys(participants).length + 1} مشارك`; }
+        function updateMicButton() { const btn = document.getElementById('toggleMic'); btn.innerHTML = isMicOn ? '<i class="bi bi-mic-fill"></i>' : '<i class="bi bi-mic-mute-fill"></i>'; btn.classList.toggle('btn-danger', !isMicOn); }
+
+        document.getElementById('toggleMic').onclick = () => { isMicOn = !isMicOn; localStream.getAudioTracks().forEach(t => t.enabled = isMicOn); updateMicButton(); connection.invoke("ToggleMicrophone", sessionId, !isMicOn); };
+        document.getElementById('toggleCam').onclick = () => { isCamOn = !isCamOn; localStream.getVideoTracks().forEach(t => t.enabled = isCamOn); const btn = document.getElementById('toggleCam'); btn.innerHTML = isCamOn ? '<i class="bi bi-camera-video-fill"></i>' : '<i class="bi bi-camera-video-off-fill"></i>'; btn.classList.toggle('btn-danger', !isCamOn); };
+
+        document.getElementById('sendChat').onclick = sendChat;
+        document.getElementById('chatInput').onkeypress = (e) => { if (e.key === 'Enter') sendChat(); };
+        function sendChat() { const input = document.getElementById('chatInput'); if (input.value.trim()) { connection.invoke("SendChatMessage", sessionId, input.value.trim()); input.value = ''; } }
+        document.getElementById('toggleChat').onclick = () => { document.getElementById('chatArea').classList.toggle('d-none'); };
+
+        window.onbeforeunload = () => { connection.invoke("LeaveSession", sessionId); };
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+@{
+    var user = ViewBag.User as ApplicationUser;
+    var roles = ViewBag.UserRoles as IList<string> ?? new List<string>();
+    var currentRole = ViewBag.CurrentRole as string ?? "Student";
+    var instructorProfile = ViewBag.InstructorProfile as InstructorProfile;
+    var studentProfile = ViewBag.StudentProfile as StudentProfile;
+    ViewData["Title"] = $"تعديل: {user?.FullName}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">تعديل المستخدم</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-right"></i> عودة
+    </a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">المعلومات الأساسية</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-action="Edit" asp-route-id="@user?.Id">
+                    @Html.AntiForgeryToken()
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label">الاسم الأول <span class="text-danger">*</span></label>
+                            <input type="text" name="firstName" class="form-control" value="@user?.FirstName" required maxlength="100">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">الاسم الأخير <span class="text-danger">*</span></label>
+                            <input type="text" name="lastName" class="form-control" value="@user?.LastName" required maxlength="100">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">البريد الإلكتروني</label>
+                            <input type="email" class="form-control" value="@user?.Email" disabled>
+                            <small class="text-muted">لا يمكن تغيير البريد الإلكتروني</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">رقم الهاتف</label>
+                            <input type="tel" name="phoneNumber" class="form-control" value="@user?.PhoneNumber" dir="ltr">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">الدور <span class="text-danger">*</span></label>
+                            <select name="role" class="form-select" required>
+                                <option value="">اختر الدور</option>
+                                    @if (ViewBag.AllRoles != null)
+                                    {
+                                        foreach (var r in ViewBag.AllRoles)
+                                        {
+                                            var dn = r.Name == "Admin" ? "مدير النظام" : r.Name == "Instructor" ? "مدرب" : r.Name == "Student" ? "طالب" : r.Name == "CourseSupervisor" ? "مشرف دورة" : r.Name;
+                                            <option value="@r.Name" selected="@(currentRole == r.Name)">@dn</option>
+                                        }
+                                    }
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="isActive" class="form-check-input" value="true" @(user?.IsActive == true ? "checked" : "") id="isActive">
+                                <label class="form-check-label" for="isActive">المستخدم نشط</label>
+                                <input type="hidden" name="isActive" value="false">
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="row g-4" id="profileFields">
+                        <div class="col-12">
+                            <h6 class="fw-bold mb-3">معلومات إضافية</h6>
+                        </div>
+                        <div class="col-md-6" id="codeField">
+                            <label class="form-label">@(currentRole == "Instructor" ? "كود المدرب" : "كود الطالب")</label>
+                            <input type="text" name="@(currentRole == "Instructor" ? "instructorCode" : "studentCode")" class="form-control" dir="ltr"
+                                   value="@(currentRole == "Instructor" ? instructorProfile?.InstructorCode : studentProfile?.StudentCode)">
+                        </div>
+                        <div class="col-md-6" id="titleField" style="display: @(currentRole == "Instructor" ? "block" : "none")">
+                            <label class="form-label">المسمى الوظيفي</label>
+                            <input type="text" name="title" class="form-control" value="@(instructorProfile?.Title)">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">نبذة</label>
+                            <textarea name="bio" class="form-control" rows="3">@(currentRole == "Instructor" ? instructorProfile?.Bio : studentProfile?.Bio)</textarea>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a asp-action="Index" class="btn btn-secondary">إلغاء</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-save"></i> حفظ التغييرات
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">معلومات الحساب</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="small text-muted">اسم المستخدم</label>
+                    <p class="fw-medium mb-0">@user?.UserName</p>
+                </div>
+                <div class="mb-3">
+                    <label class="small text-muted">البريد الإلكتروني</label>
+                    <p class="fw-medium mb-0">@user?.Email</p>
+                </div>
+                <div class="mb-3">
+                    <label class="small text-muted">البريد مؤكد</label>
+                    <p class="mb-0">
+                        <span class="badge @(user?.EmailConfirmed == true ? "bg-success" : "bg-warning text-dark")">
+                            @(user?.EmailConfirmed == true ? "مؤكد" : "غير مؤكد")
+                        </span>
+                    </p>
+                </div>
+                <div class="mb-3">
+                    <label class="small text-muted">آخر تسجيل دخول</label>
+                    <p class="fw-medium mb-0">@(user?.LastLoginAt?.ToString("yyyy-MM-dd HH:mm") ?? "—")</p>
+                </div>
+                <div class="mb-0">
+                    <label class="small text-muted">آخر تحديث</label>
+                    <p class="fw-medium mb-0">@(user?.LastLoginAt?.ToString("yyyy-MM-dd HH:mm") ?? "—")</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">الأدوار الحالية</h5>
+            </div>
+            <div class="card-body">
+                @if (roles.Any())
+                {
+                    foreach (var role in roles)
+                    {
+                        <span class="badge @(role switch {
+                            "Admin" => "bg-danger",
+                            "Instructor" => "bg-success",
+                            "Student" => "bg-primary",
+                            _ => "bg-secondary"
+                        }) fs-6 me-1">@role</span>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted mb-0">لا يوجد أدوار</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var roleSelect = document.querySelector('select[name="role"]');
+            var codeField = document.getElementById('codeField');
+            var titleField = document.getElementById('titleField');
+
+            function toggleFields() {
+                var role = roleSelect.value;
+                var label = codeField.querySelector('label');
+                var input = codeField.querySelector('input');
+
+                if (role === 'Instructor') {
+                    label.textContent = 'كود المدرب';
+                    input.name = 'instructorCode';
+                    titleField.style.display = 'block';
+                } else if (role === 'Student') {
+                    label.textContent = 'كود الطالب';
+                    input.name = 'studentCode';
+                    titleField.style.display = 'none';
+                } else {
+                    codeField.style.display = 'block';
+                    titleField.style.display = 'none';
+                }
+            }
+
+            if (roleSelect) {
+                roleSelect.addEventListener('change', toggleFields);
+            }
+        });
+    </script>
+}

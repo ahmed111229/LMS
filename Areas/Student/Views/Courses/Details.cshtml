@@ -1,0 +1,490 @@
+@model LMS.Models.Entities.Course
+@{
+    ViewData["Title"] = Model.Title;
+    var isEnrolled = (bool)(ViewBag.IsEnrolled ?? false);
+    var enrollment = ViewBag.Enrollment as LMS.Models.Entities.Enrollment;
+    var enrolledCount = (int)(ViewBag.EnrolledCount ?? 0);
+    var avgRating = (double)(ViewBag.AverageRating ?? 0);
+    var totalReviews = (int)(ViewBag.TotalReviews ?? 0);
+    var now = DateTime.UtcNow;
+    var hasDiscount = Model.DiscountPrice.HasValue && Model.DiscountPrice > 0 && Model.DiscountPrice < Model.Price
+        && (!Model.DiscountStartDate.HasValue || Model.DiscountStartDate <= now)
+        && (!Model.DiscountEndDate.HasValue || Model.DiscountEndDate >= now);
+    var displayPrice = hasDiscount ? Model.DiscountPrice!.Value : Model.Price;
+    var isCompleted = enrollment?.Status == EnrollmentStatus.Completed;
+    var progress = enrollment?.ProgressPercentage ?? 0;
+}
+
+@if (isEnrolled)
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-body p-0">
+                    <div class="ratio ratio-16x9 bg-dark rounded-top-3 d-flex align-items-center justify-content-center">
+                        @if (!string.IsNullOrEmpty(Model.PreviewVideoUrl))
+                        {
+                            <video controls poster="@Model.ThumbnailUrl" class="rounded-top-3 w-100">
+                                <source src="@Model.PreviewVideoUrl" type="video/mp4" />
+                            </video>
+                        }
+                        else
+                        {
+                            <div class="text-center text-white-50">
+                                <i class="bi bi-play-circle" style="font-size: 5rem; cursor: pointer;"
+                                   onclick="alert('سيتم تشغيل الفيديو هنا')"></i>
+                                <p class="mt-2">مشغل الفيديو</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <div>
+                            <h4 class="fw-bold mb-1">@Model.Title</h4>
+                            <p class="text-muted small mb-0">
+                                <i class="bi bi-person me-1"></i> @Model.Instructor?.User?.FullName
+                                <span class="mx-2">·</span>
+                                <i class="bi bi-clock me-1"></i> @Model.DurationHours ساعة
+                            </p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            @if (isCompleted)
+                            {
+                                <a href="#" class="btn btn-success rounded-3">
+                                    <i class="bi bi-download me-1"></i> تحميل الشهادة
+                                </a>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="progress mb-3" style="height: 8px; border-radius: 4px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: @progress%;"
+                             aria-valuenow="@progress" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted mb-3">
+                        <span>نسبة التقدم: @progress%</span>
+                        <span>@(enrollment?.CompletedLessonsCount ?? 0) / @(enrollment?.TotalLessonsCount ?? 0) محاضرة</span>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.Modules != null && Model.Modules.Any())
+            {
+                <div class="card border-0 shadow-sm rounded-3 mb-4">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-list-check me-1"></i> محتوى الدورة</h5>
+                        <div class="accordion" id="courseContent">
+                            @for (int m = 0; m < Model.Modules.Count; m++)
+                            {
+                                var module = Model.Modules.ElementAt(m);
+                                <div class="accordion-item border-0 mb-2 rounded-3 shadow-sm">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button @(m > 0 ? "collapsed" : "") fw-semibold bg-light rounded-3"
+                                                type="button" data-bs-toggle="collapse" data-bs-target="#module@(m)">
+                                            <span class="d-flex justify-content-between w-100 ms-3">
+                                                <span>@module.Title</span>
+                                                <span class="small text-muted fw-normal">@(module.Lessons?.Count ?? 0) محاضرة</span>
+                                            </span>
+                                        </button>
+                                    </h2>
+                                    <div id="module@(m)" class="accordion-collapse collapse @(m == 0 ? "show" : "")"
+                                         data-bs-parent="#courseContent">
+                                        <div class="accordion-body p-0">
+                                            @if (module.Lessons != null && module.Lessons.Any())
+                                            {
+                                                <ul class="list-unstyled mb-0">
+                                                    @foreach (var lesson in module.Lessons.OrderBy(l => l.Order))
+                                                    {
+                                                        <li class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom lesson-item"
+                                                            data-lesson-title="@lesson.Title" style="cursor: pointer;">
+                                                            <div class="d-flex align-items-center gap-2">
+                                                                <i class="bi bi-@(lesson.Type switch {
+                                                                    LessonType.Video => "play-circle text-primary",
+                                                                    LessonType.Text => "file-text text-success",
+                                                                    LessonType.Audio => "volume-up text-info",
+                                                                    LessonType.Document => "file-earmark-text text-warning",
+                                                                    LessonType.Quiz => "question-circle text-danger",
+                                                                    LessonType.Assignment => "pencil text-secondary",
+                                                                    LessonType.Live => "broadcast text-danger",
+                                                                    _ => "file text-muted"
+                                                                })"></i>
+                                                                <span class="small">@lesson.Title</span>
+                                                                @if (lesson.IsFree)
+                                                                {
+                                                                    <span class="badge bg-success rounded-pill small">مجاني</span>
+                                                                }
+                                                            </div>
+                                                            <small class="text-muted">
+                                                                @if (lesson.VideoDurationSeconds > 0)
+                                                                {
+                                                                    var ts = TimeSpan.FromSeconds(lesson.VideoDurationSeconds);
+                                                                    <span>@(ts.Hours > 0 ? $"{ts.Hours}:{ts.Minutes:D2}:{ts.Seconds:D2}" : $"{ts.Minutes}:{ts.Seconds:D2}")</span>
+                                                                }
+                                                                else if (lesson.EstimatedDurationMinutes > 0)
+                                                                {
+                                                                    <span>@lesson.EstimatedDurationMinutes د</span>
+                                                                }
+                                                            </small>
+                                                        </li>
+                                                    }
+                                                </ul>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (Model.Reviews != null && Model.Reviews.Any())
+            {
+                <div class="card border-0 shadow-sm rounded-3 mb-4">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-4"><i class="bi bi-star text-warning me-1"></i> تقييمات الطلاب</h5>
+                        <div class="d-flex align-items-center gap-4 mb-4 p-3 bg-light rounded-3">
+                            <div class="text-center">
+                                <div class="display-4 fw-bold text-warning">@avgRating.ToString("0.0")</div>
+                                <div class="d-flex justify-content-center gap-1">
+                                    @for (int s = 1; s <= 5; s++)
+                                    {
+                                        if (s <= (int)avgRating) { <i class="bi bi-star-fill text-warning small"></i> }
+                                        else if (s - 0.5 <= avgRating) { <i class="bi bi-star-half text-warning small"></i> }
+                                        else { <i class="bi bi-star text-warning small"></i> }
+                                    }
+                                </div>
+                                <small class="text-muted">@totalReviews تقييم</small>
+                            </div>
+                        </div>
+                        @foreach (var review in Model.Reviews.OrderByDescending(r => r.CreatedAt))
+                        {
+                            <div class="d-flex gap-3 mb-3 p-3 border rounded-3">
+                                <div class="flex-shrink-0">
+                                    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white fw-bold"
+                                         style="width: 44px; height: 44px; font-size: 1.1rem;">
+                                        @(!string.IsNullOrEmpty(review.Student?.FullName) ? review.Student.FullName[0] : '?')
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <span class="fw-semibold small">@(review.IsAnonymous ? "طالب" : review.Student?.FullName)</span>
+                                        <div class="d-flex gap-1">
+                                            @for (int s = 1; s <= 5; s++)
+                                            {
+                                                <i class="bi bi-star-fill @(s <= review.Rating ? "text-warning" : "text-muted")" style="font-size: 0.7rem;"></i>
+                                            }
+                                        </div>
+                                        <small class="text-muted">@review.CreatedAt.ToString("dd/MM/yyyy")</small>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(review.Comment))
+                                    {
+                                        <p class="small text-muted mb-0">@review.Comment</p>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-3 mb-4 sticky-lg-top" style="top: 1rem;">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-bar-chart me-1"></i> تقدمك في الدورة</h6>
+                    <div class="text-center mb-3">
+                        <div class="display-3 fw-bold text-success">@progress%</div>
+                        <small class="text-muted">مكتمل</small>
+                    </div>
+                    <div class="progress mb-3" style="height: 10px; border-radius: 5px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: @progress%;"
+                             aria-valuenow="@progress" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted mb-3">
+                        <span>@(enrollment?.CompletedLessonsCount ?? 0) مكتملة</span>
+                        <span>@(enrollment?.TotalLessonsCount ?? 0) إجمالي</span>
+                    </div>
+
+                    <hr />
+
+                    @if (isCompleted)
+                    {
+                        <div class="d-grid">
+                            <a href="#" class="btn btn-success rounded-3">
+                                <i class="bi bi-download me-1"></i> تحميل الشهادة
+                            </a>
+                        </div>
+                    }
+
+                    <ul class="list-unstyled small mt-3 mb-0">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-1"></i> @(enrollment?.CompletedLessonsCount ?? 0) محاضرة مكتملة</li>
+                        <li class="mb-2"><i class="bi bi-clock text-primary me-1"></i> @Model.DurationHours ساعة إجمالي</li>
+                        @if (enrollment?.EnrolledAt != null)
+                        {
+                            <li class="mb-2"><i class="bi bi-calendar text-info me-1"></i> بدأت في @enrollment.EnrolledAt.Value.ToString("dd/MM/yyyy")</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-area="" asp-controller="Home" asp-action="Index">الرئيسية</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index">الكورسات</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="badge bg-primary rounded-pill">@Model.Category?.Name</span>
+                        <span class="badge bg-@(Model.Level switch {
+                            CourseLevel.Beginner => "success",
+                            CourseLevel.Intermediate => "warning text-dark",
+                            CourseLevel.Advanced => "danger",
+                            CourseLevel.Expert => "dark",
+                            _ => "secondary"
+                        }) rounded-pill">
+                            @(Model.Level switch { CourseLevel.Beginner => "مبتدئ", CourseLevel.Intermediate => "متوسط", CourseLevel.Advanced => "متقدم", CourseLevel.Expert => "خبير", _ => "" })
+                        </span>
+                    </div>
+                    <h1 class="fw-bold mb-3">@Model.Title</h1>
+                    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                        <div class="d-flex align-items-center gap-1">
+                            @for (int s = 1; s <= 5; s++)
+                            {
+                                if (s <= (int)avgRating) { <i class="bi bi-star-fill text-warning"></i> }
+                                else if (s - 0.5 <= avgRating) { <i class="bi bi-star-half text-warning"></i> }
+                                else { <i class="bi bi-star text-warning"></i> }
+                            }
+                            <span class="fw-semibold me-1">@avgRating.ToString("0.0")</span>
+                            <span class="text-muted">(@totalReviews تقييم)</span>
+                        </div>
+                        <span class="text-muted"><i class="bi bi-people me-1"></i> @enrolledCount طالب مسجل</span>
+                        <span class="text-muted"><i class="bi bi-clock me-1"></i> @Model.DurationHours ساعة</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.PreviewVideoUrl))
+                    {
+                        <div class="ratio ratio-16x9 rounded-3 overflow-hidden mb-4 bg-dark">
+                            <video controls poster="@Model.ThumbnailUrl" class="rounded-3">
+                                <source src="@Model.PreviewVideoUrl" type="video/mp4" />
+                            </video>
+                        </div>
+                    }
+                    else if (!string.IsNullOrEmpty(Model.ThumbnailUrl))
+                    {
+                        <div class="rounded-3 overflow-hidden mb-4 bg-light">
+                            <img src="@Model.ThumbnailUrl" alt="@Model.Title" class="w-100" style="max-height: 400px; object-fit: cover;" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="rounded-3 overflow-hidden mb-4 bg-light d-flex align-items-center justify-content-center" style="height: 300px;">
+                            <i class="bi bi-play-circle text-secondary" style="font-size: 5rem;"></i>
+                        </div>
+                    }
+                    <h5 class="fw-bold mb-3">وصف الدورة</h5>
+                    <p class="text-muted lh-lg">@Model.Description</p>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.LearningOutcomes))
+            {
+                var outcomes = Model.LearningOutcomes.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                <div class="card border-0 shadow-sm rounded-3 mb-4">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-check-circle text-success me-1"></i> ماذا ستتعلم</h5>
+                        <div class="row g-2">
+                            @foreach (var outcome in outcomes)
+                            {
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-start gap-2">
+                                        <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                                        <span>@outcome.Trim()</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.Requirements))
+            {
+                var reqs = Model.Requirements.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                <div class="card border-0 shadow-sm rounded-3 mb-4">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-clipboard-check text-primary me-1"></i> المتطلبات</h5>
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var req in reqs)
+                            {
+                                <li class="mb-2"><i class="bi bi-dot text-primary me-1"></i> @req.Trim()</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.TargetAudience))
+            {
+                var audience = Model.TargetAudience.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                <div class="card border-0 shadow-sm rounded-3 mb-4">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-people text-info me-1"></i> الجمهور المستهدف</h5>
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var item in audience)
+                            {
+                                <li class="mb-2"><i class="bi bi-person-check text-info me-1"></i> @item.Trim()</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+
+            @if (Model.Modules != null && Model.Modules.Any())
+            {
+                <div class="card border-0 shadow-sm rounded-3 mb-4">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-collection me-1"></i> محتوى الدورة</h5>
+                        <p class="text-muted small mb-3">@Model.Modules.Sum(m => m.Lessons?.Count ?? 0) محاضرة · @Model.Modules.Count وحدة دراسية</p>
+                        <div class="accordion" id="courseContent">
+                            @for (int m = 0; m < Model.Modules.Count; m++)
+                            {
+                                var module = Model.Modules.ElementAt(m);
+                                <div class="accordion-item border-0 mb-2 rounded-3 shadow-sm">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button @(m > 0 ? "collapsed" : "") fw-semibold bg-light rounded-3"
+                                                type="button" data-bs-toggle="collapse" data-bs-target="#module@(m)">
+                                            <span class="d-flex justify-content-between w-100 ms-3">
+                                                <span>@module.Title</span>
+                                                <span class="small text-muted fw-normal">@(module.Lessons?.Count ?? 0) محاضرة</span>
+                                            </span>
+                                        </button>
+                                    </h2>
+                                    <div id="module@(m)" class="accordion-collapse collapse @(m == 0 ? "show" : "")" data-bs-parent="#courseContent">
+                                        <div class="accordion-body p-0">
+                                            @if (module.Lessons != null && module.Lessons.Any())
+                                            {
+                                                <ul class="list-unstyled mb-0">
+                                                    @foreach (var lesson in module.Lessons.OrderBy(l => l.Order))
+                                                    {
+                                                        <li class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
+                                                            <div class="d-flex align-items-center gap-2">
+                                                                <i class="bi bi-@(lesson.Type switch {
+                                                                    LessonType.Video => "play-circle text-primary",
+                                                                    LessonType.Text => "file-text text-success",
+                                                                    LessonType.Audio => "volume-up text-info",
+                                                                    LessonType.Document => "file-earmark-text text-warning",
+                                                                    LessonType.Quiz => "question-circle text-danger",
+                                                                    LessonType.Assignment => "pencil text-secondary",
+                                                                    LessonType.Live => "broadcast text-danger",
+                                                                    _ => "file text-muted"
+                                                                })"></i>
+                                                                <span class="small">@lesson.Title</span>
+                                                                @if (lesson.IsFree)
+                                                                {
+                                                                    <span class="badge bg-success rounded-pill small">مجاني</span>
+                                                                }
+                                                            </div>
+                                                            <small class="text-muted">
+                                                                @if (lesson.VideoDurationSeconds > 0)
+                                                                {
+                                                                    var ts = TimeSpan.FromSeconds(lesson.VideoDurationSeconds);
+                                                                    <span>@(ts.Hours > 0 ? $"{ts.Hours}:{ts.Minutes:D2}:{ts.Seconds:D2}" : $"{ts.Minutes}:{ts.Seconds:D2}")</span>
+                                                                }
+                                                                else if (lesson.EstimatedDurationMinutes > 0) { <span>@lesson.EstimatedDurationMinutes د</span> }
+                                                            </small>
+                                                        </li>
+                                                    }
+                                                </ul>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-person-badge me-1"></i> مقدم الدورة</h5>
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white fw-bold"
+                                 style="width: 72px; height: 72px; font-size: 2rem;">
+                                @(Model.Instructor?.User?.FullName?.FirstOrDefault() ?? '?')
+                            </div>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">@Model.Instructor?.User?.FullName</h5>
+                            @if (!string.IsNullOrEmpty(Model.Instructor?.Title)) { <p class="text-muted small mb-2">@Model.Instructor.Title</p> }
+                            @if (!string.IsNullOrEmpty(Model.Instructor?.Bio)) { <p class="small text-muted mb-0">@Model.Instructor.Bio</p> }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-3 mb-4 sticky-lg-top" style="top: 1rem;">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        @if (hasDiscount)
+                        {
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="text-decoration-line-through text-muted fs-5">@Model.Price.ToString("N2") ج.م</span>
+                                <span class="badge bg-danger rounded-pill">خصم @((100 - (int)(Model.DiscountPrice!.Value / Model.Price * 100)).ToString("0"))%</span>
+                            </div>
+                            <span class="fw-bold text-primary fs-3">@displayPrice.ToString("N2") ج.م</span>
+                        }
+                        else if (Model.Price > 0) { <span class="fw-bold text-primary fs-3">@Model.Price.ToString("N2") ج.م</span> }
+                        else { <span class="fw-bold text-success fs-3"><i class="bi bi-gift me-1"></i> مجانية</span> }
+                    </div>
+                    <form method="post" asp-action="Enroll" asp-route-id="@Model.Id" class="d-grid">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-primary btn-lg rounded-3 mb-2">
+                            <i class="bi bi-cart-plus me-1"></i> اشترك الآن
+                        </button>
+                    </form>
+                    <hr />
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2"><i class="bi bi-infinity text-primary me-1"></i> وصول مدى الحياة</li>
+                        <li class="mb-2"><i class="bi bi-device-ssd text-primary me-1"></i> متوفر على الجوال والتلفزيون</li>
+                        @if (Model.HasCertificate) { <li class="mb-2"><i class="bi bi-award text-primary me-1"></i> شهادة إتمام</li> }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .accordion-button:not(.collapsed) { background-color: #f0f7ff; color: #0d6efd; }
+    .accordion-button:focus { box-shadow: none; }
+    .lesson-item:hover { background-color: #f8f9fa; }
+    .lesson-item:active { background-color: #e9ecef; }
+    .sticky-lg-top { position: -webkit-sticky; position: sticky; }
+</style>
+
+<script>
+    // The lesson title lives in an encoded data attribute; it is never embedded in JS source.
+    document.querySelectorAll('.lesson-item[data-lesson-title]').forEach(function (item) {
+        item.addEventListener('click', function () {
+            alert('فتح المحاضرة: ' + this.dataset.lessonTitle);
+        });
+    });
+</script>

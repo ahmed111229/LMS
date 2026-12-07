@@ -1,0 +1,175 @@
+@{
+    ViewData["Title"] = ViewBag.PageTitle;
+    var attempt = ViewBag.Attempt as ExamAttempt;
+    var exam = ViewBag.Exam as Exam;
+}
+
+@if (attempt == null || exam == null)
+{
+    <div class="alert alert-danger">النتيجة غير موجودة</div>
+    return;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-file-text ms-2"></i>نتيجة الاختبار</h4>
+        <p class="text-muted mb-0 small">@exam.Title - @exam.Course?.Title</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary rounded-3">
+        <i class="bi bi-arrow-right ms-1"></i>العودة للاختبارات
+    </a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3 text-center">
+            <div class="card-body py-4">
+                <div class="display-1 fw-bold mb-2 @(attempt.IsPassed ? "text-success" : "text-danger")">
+                    @attempt.Percentage.ToString("0.0")%
+                </div>
+                <div class="d-flex justify-content-center gap-2 mb-2">
+                    <span class="fw-bold">@attempt.ObtainedMarks</span>
+                    <span class="text-muted">/</span>
+                    <span class="fw-bold">@attempt.TotalMarks</span>
+                </div>
+                <span class="badge bg-@(attempt.IsPassed ? "success" : "danger") fs-6 rounded-pill px-3 py-2">
+                    @if (attempt.IsPassed)
+                    {
+                        <i class="bi bi-check-circle ms-1"></i><text>ناجح</text>
+                    }
+                    else
+                    {
+                        <i class="bi bi-x-circle ms-1"></i><text>راسب</text>
+                    }
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">معلومات الاختبار</h6>
+                <table class="table table-sm table-borderless mb-0">
+                    <tr>
+                        <td class="text-muted">النوع:</td>
+                        <td class="fw-semibold">@(exam.Type switch { ExamType.Quiz => "اختبار قصير", ExamType.Midterm => "منتصف الفصل", ExamType.Final => "نهائي", ExamType.Assignment => "واجب", ExamType.Practice => "تدريب", ExamType.Certification => "شهادة", _ => "" })</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">درجة النجاح:</td>
+                        <td class="fw-semibold">@exam.PassingScore%</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">عدد الأسئلة:</td>
+                        <td class="fw-semibold">@exam.QuestionsCount</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">الوقت المستغرق:</td>
+                        <td class="fw-semibold">@attempt.TimeSpentMinutes دقيقة</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">تاريخ التقديم:</td>
+                        <td class="fw-semibold">@attempt.SubmittedAt?.ToString("dd MMMM yyyy hh:mm tt")</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">تحليل النتيجة</h6>
+                @{
+                    var totalQuestions = attempt.Answers?.Count ?? 0;
+                    var correctAnswers = attempt.Answers?.Count(a => a.IsCorrect) ?? 0;
+                    var wrongAnswers = totalQuestions - correctAnswers;
+                    var correctPercent = totalQuestions > 0 ? (correctAnswers * 100 / totalQuestions) : 0;
+                }
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">إجابات صحيحة</span>
+                    <span class="fw-bold text-success">@correctAnswers</span>
+                </div>
+                <div class="progress mb-2" style="height:6px">
+                    <div class="progress-bar bg-success" role="progressbar" style="width:@correctPercent%"></div>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">إجابات خاطئة</span>
+                    <span class="fw-bold text-danger">@wrongAnswers</span>
+                </div>
+                <div class="progress mb-2" style="height:6px">
+                    <div class="progress-bar bg-danger" role="progressbar" style="width:@(100 - correctPercent)%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-white py-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-list-check ms-1"></i>تفصيل الأسئلة</h5>
+    </div>
+    <div class="card-body p-0">
+        @if (exam.Questions != null && exam.Questions.Any())
+        {
+            <div class="list-group list-group-flush">
+                @foreach (var question in exam.Questions.OrderBy(q => q.Order))
+                {
+                    var answer = attempt.Answers?.FirstOrDefault(a => a.QuestionId == question.Id);
+                    var selectedOption = answer?.SelectedOption;
+                    var correctOption = question.Options?.FirstOrDefault(o => o.IsCorrect);
+                    <div class="list-group-item py-3 @(answer?.IsCorrect == true ? "border-success border-start border-3" : "border-danger border-start border-3")">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="fw-semibold mb-0">
+                                <i class="bi bi-@(answer?.IsCorrect == true ? "check-circle-fill text-success" : "x-circle-fill text-danger") ms-2"></i>
+                                @question.QuestionText
+                            </h6>
+                            <span class="badge bg-@(answer?.IsCorrect == true ? "success" : "danger") rounded-pill">
+                                @(answer?.IsCorrect == true ? $"+{question.Marks}" : "0") / @question.Marks
+                            </span>
+                        </div>
+                        <div class="ms-4">
+                            @if (question.Type == QuestionType.TrueFalse)
+                            {
+                                <div class="d-flex gap-3 mt-2">
+                                    @foreach (var option in (question.Options?.OrderBy(o => o.Order) ?? Enumerable.Empty<ExamOption>()))
+                                    {
+                                        var isSelected = selectedOption?.Id == option.Id;
+                                        var isRight = option.IsCorrect;
+                                        <span class="badge bg-@(isRight ? "success" : isSelected ? "danger" : "light text-dark") rounded-pill px-3 py-2">
+                                            @option.OptionText
+                                            @if (isRight) { <i class="bi bi-check-circle-fill ms-1"></i> }
+                                            @if (isSelected && !isRight) { <i class="bi bi-x-circle-fill ms-1"></i> }
+                                        </span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="mt-2">
+                                    @foreach (var option in (question.Options?.OrderBy(o => o.Order) ?? Enumerable.Empty<ExamOption>()))
+                                    {
+                                        var isSelected = selectedOption?.Id == option.Id;
+                                        var isRight = option.IsCorrect;
+                                        <div class="d-flex align-items-center gap-2 mb-1 p-1 rounded @(isRight ? "bg-success bg-opacity-10" : isSelected && !isRight ? "bg-danger bg-opacity-10" : "")">
+                                            <i class="bi bi-@(isRight ? "check-circle-fill text-success" : isSelected ? "x-circle-fill text-danger" : "circle text-muted")"></i>
+                                            <span class="small @(isRight ? "fw-bold" : "")">@option.OptionText</span>
+                                            @if (isRight && exam.ShowCorrectAnswers)
+                                            {
+                                                <span class="badge bg-success ms-auto">الإجابة الصحيحة</span>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(question.Explanation) && exam.ShowCorrectAnswers)
+                            {
+                                <div class="mt-2 p-2 bg-light rounded-3 small">
+                                    <strong>شرح:</strong> @question.Explanation
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

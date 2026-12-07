@@ -1,0 +1,160 @@
+@model Course
+@{
+    ViewData["Title"] = ViewBag.PageTitle;
+    var categories = ViewBag.Categories as SelectList;
+    var levels = ViewBag.Levels as SelectList;
+    var types = ViewBag.Types as SelectList;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-pencil ms-2"></i>@ViewBag.PageTitle</h4>
+    <a asp-area="Instructor" asp-controller="Courses" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary rounded-3">
+        <i class="bi bi-arrow-right ms-1"></i>العودة للتفاصيل
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="InstructorId" />
+            <input type="hidden" asp-for="Status" />
+            <input type="hidden" asp-for="CreatedByUserId" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <h5 class="fw-bold mb-3"><i class="bi bi-info-circle ms-2"></i>المعلومات الأساسية</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="Title" class="form-label fw-semibold">عنوان الدورة <span class="text-danger">*</span></label>
+                    <input asp-for="Title" class="form-control" placeholder="أدخل عنوان الدورة بالعربية" />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="TitleEn" class="form-label fw-semibold">عنوان الدورة (إنجليزي)</label>
+                    <input asp-for="TitleEn" class="form-control" placeholder="Course title in English" dir="ltr" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Code" class="form-label fw-semibold">كود الدورة</label>
+                    <input asp-for="Code" class="form-control" placeholder="مثال: CS101" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="CategoryId" class="form-label fw-semibold">التصنيف <span class="text-danger">*</span></label>
+                    <select asp-for="CategoryId" asp-items="categories" class="form-select">
+                        <option value="">-- اختر تصنيف --</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Level" class="form-label fw-semibold">المستوى</label>
+                    <select asp-for="Level" asp-items="levels" class="form-select"></select>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label fw-semibold">الوصف <span class="text-danger">*</span></label>
+                    <textarea asp-for="Description" class="form-control" rows="4" placeholder="وصف الدورة بالعربية"></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="DescriptionEn" class="form-label fw-semibold">الوصف (إنجليزي)</label>
+                    <textarea asp-for="DescriptionEn" class="form-control" rows="3" placeholder="Course description in English" dir="ltr"></textarea>
+                </div>
+            </div>
+
+            <h5 class="fw-bold mb-3"><i class="bi bi-currency-dollar ms-2"></i>السعر والنوع</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <label asp-for="Price" class="form-label fw-semibold">السعر <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <input asp-for="Price" class="form-control" type="number" step="0.01" />
+                        <span class="input-group-text">ج.م</span>
+                    </div>
+                    <span asp-validation-for="Price" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="DiscountPrice" class="form-label fw-semibold">سعر الخصم</label>
+                    <div class="input-group">
+                        <input asp-for="DiscountPrice" class="form-control" type="number" step="0.01" />
+                        <span class="input-group-text">ج.م</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Type" class="form-label fw-semibold">النوع</label>
+                    <select asp-for="Type" asp-items="types" class="form-select"></select>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="DurationHours" class="form-label fw-semibold">المدة (ساعات)</label>
+                    <input asp-for="DurationHours" class="form-control" type="number" step="0.5" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="MaxStudents" class="form-label fw-semibold">الحد الأقصى للطلاب</label>
+                    <input asp-for="MaxStudents" class="form-control" type="number" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="DiscountStartDate" class="form-label fw-semibold">بداية الخصم</label>
+                    <input asp-for="DiscountStartDate" class="form-control" type="date" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="DiscountEndDate" class="form-label fw-semibold">نهاية الخصم</label>
+                    <input asp-for="DiscountEndDate" class="form-control" type="date" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="StartDate" class="form-label fw-semibold">تاريخ البداية</label>
+                    <input asp-for="StartDate" class="form-control" type="date" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="EndDate" class="form-label fw-semibold">تاريخ النهاية</label>
+                    <input asp-for="EndDate" class="form-control" type="date" />
+                </div>
+            </div>
+
+            <h5 class="fw-bold mb-3"><i class="bi bi-list-check ms-2"></i>المحتوى التعليمي</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label asp-for="Requirements" class="form-label fw-semibold">المتطلبات الأساسية</label>
+                    <textarea asp-for="Requirements" class="form-control" rows="4" placeholder="متطلبات الطالب قبل البدء بالدورة..."></textarea>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="LearningOutcomes" class="form-label fw-semibold">مخرجات التعلم</label>
+                    <textarea asp-for="LearningOutcomes" class="form-control" rows="4" placeholder="ما سيتعلمه الطالب في هذه الدورة..."></textarea>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="TargetAudience" class="form-label fw-semibold">الفئة المستهدفة</label>
+                    <textarea asp-for="TargetAudience" class="form-control" rows="4" placeholder="لمن هذه الدورة؟..."></textarea>
+                </div>
+            </div>
+
+            <h5 class="fw-bold mb-3"><i class="bi bi-image ms-2"></i>الإعدادات</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="ThumbnailUrl" class="form-label fw-semibold">رابط الصورة المصغرة</label>
+                    <input asp-for="ThumbnailUrl" class="form-control" placeholder="https://example.com/image.jpg" dir="ltr" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="PreviewVideoUrl" class="form-label fw-semibold">رابط فيديو المعاينة</label>
+                    <input asp-for="PreviewVideoUrl" class="form-control" placeholder="https://youtube.com/watch?v=..." dir="ltr" />
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check form-switch mt-4">
+                        <input asp-for="HasCertificate" class="form-check-input" />
+                        <label asp-for="HasCertificate" class="form-check-label fw-semibold">يوجد شهادة إتمام</label>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-lg ms-1"></i>حفظ التغييرات
+                </button>
+                <a asp-area="Instructor" asp-controller="Courses" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary px-4">
+                    <i class="bi bi-x-lg ms-1"></i>إلغاء
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

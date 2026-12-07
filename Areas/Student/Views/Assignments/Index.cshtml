@@ -1,0 +1,110 @@
+@using LMS.Models.Entities
+@model List<Assignment>
+@{
+    ViewData["Title"] = "الواجبات";
+    var studentId = ViewBag.StudentId as int? ?? 0;
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 fw-bold mb-0"><i class="bi bi-journal-text ms-2"></i>الواجبات</h1>
+</div>
+@if (!Model.Any())
+{
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-journal-text fs-1 d-block mb-2"></i>
+        <p>لا توجد واجبات متاحة</p>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var a in Model)
+        {
+            var submission = a.Submissions.FirstOrDefault();
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-3 h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="fw-bold mb-0">@a.Title</h5>
+                            @if (submission != null)
+                            {
+                                <span class="badge bg-success rounded-pill">تم التسليم</span>
+                            }
+                            else if (a.DueDate.HasValue && a.DueDate < DateTime.UtcNow)
+                            {
+                                <span class="badge bg-danger rounded-pill">متأخر</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark rounded-pill">بانتظار التسليم</span>
+                            }
+                        </div>
+                        <p class="small text-muted mb-2"><i class="bi bi-book ms-1"></i>@a.Course?.Title</p>
+                        @if (!string.IsNullOrEmpty(a.Description))
+                        {
+                            <p class="small mb-2">@a.Description</p>
+                        }
+                        <div class="d-flex gap-3 small text-muted mb-3">
+                            <span><i class="bi bi-trophy ms-1"></i>الدرجة: @a.MaxScore</span>
+                            @if (a.DueDate.HasValue)
+                            {
+                                <span><i class="bi bi-calendar ms-1"></i>التسليم: @a.DueDate.Value.ToString("yyyy-MM-dd HH:mm")</span>
+                            }
+                        </div>
+                        @if (submission != null)
+                        {
+                            <div class="alert alert-info py-2 mb-2 small">
+                                @if (submission.Score.HasValue)
+                                {
+                                    <span>الدرجة: <strong>@submission.Score.Value.ToString("F1")</strong> / @a.MaxScore</span>
+                                }
+                                else
+                                {
+                                    <span>بانتظار التصحيح</span>
+                                }
+                                @if (!string.IsNullOrEmpty(submission.Feedback))
+                                {
+                                    <br /><span>@submission.Feedback</span>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-primary btn-sm rounded-pill" onclick="showSubmitModal(@a.Id)">
+                                <i class="bi bi-upload ms-1"></i> تسليم الواجب
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+<div class="modal fade" id="submitModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" asp-action="Submit" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="assignmentId" id="submitAssignmentId" />
+                <div class="modal-header"><h5 class="modal-title">تسليم الواجب</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">ملف التسليم</label>
+                        <input name="file" type="file" class="form-control" accept=".pdf,.doc,.docx,.zip,.rar,.txt,.jpg,.png" />
+                        <div class="form-text">الحد الأقصى: 50MB. الصيغ: PDF, DOC, DOCX, ZIP, RAR, TXT, JPG, PNG</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">ملاحظات</label>
+                        <textarea name="notes" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary rounded-pill">تسليم</button>
+                    <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    function showSubmitModal(id) { document.getElementById('submitAssignmentId').value = id; new bootstrap.Modal(document.getElementById('submitModal')).show(); }
+</script>

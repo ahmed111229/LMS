@@ -1,0 +1,152 @@
+@model LMS.Models.Entities.LiveSession
+@{
+    ViewData["Title"] = "جدولة جلسة جديدة";
+    var course = ViewBag.Course as LMS.Models.Entities.Course;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-plus-circle ms-2"></i>جدولة جلسة جديدة</h4>
+        @if (course != null)
+        {
+            <p class="text-muted mb-0 small">
+                <a asp-area="Instructor" asp-controller="Courses" asp-action="Details" asp-route-id="@course.Id" class="text-decoration-none">@course.Title</a>
+            </p>
+        }
+    </div>
+    <a asp-action="Index" asp-route-courseId="@course?.Id" class="btn btn-outline-secondary rounded-3">
+        <i class="bi bi-arrow-right ms-1"></i>العودة
+    </a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle me-1"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+        <form method="post" asp-action="Create">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="CourseId" value="@course?.Id" />
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label asp-for="Title" class="form-label fw-semibold small">عنوان الجلسة <span class="text-danger">*</span></label>
+                    <input asp-for="Title" class="form-control" placeholder="أدخل عنوان الجلسة" />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="MaxAttendees" class="form-label fw-semibold small">الحد الأقصى للحضور</label>
+                    <input asp-for="MaxAttendees" class="form-control" type="number" min="0" placeholder="0 = غير محدود" />
+                    <span asp-validation-for="MaxAttendees" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label fw-semibold small">الوصف</label>
+                    <textarea asp-for="Description" class="form-control" rows="3" placeholder="وصف الجلسة (اختياري)"></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ScheduledStartTime" class="form-label fw-semibold small">وقت البداية <span class="text-danger">*</span></label>
+                    <input asp-for="ScheduledStartTime" class="form-control" type="datetime-local"
+                           value="@Model.ScheduledStartTime.ToString("yyyy-MM-ddTHH:mm")" />
+                    <span asp-validation-for="ScheduledStartTime" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ScheduledEndTime" class="form-label fw-semibold small">وقت النهاية <span class="text-danger">*</span></label>
+                    <input asp-for="ScheduledEndTime" class="form-control" type="datetime-local"
+                           value="@Model.ScheduledEndTime.ToString("yyyy-MM-ddTHH:mm")" />
+                    <span asp-validation-for="ScheduledEndTime" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+            <h6 class="fw-bold mb-3"><i class="bi bi-link-45deg me-1"></i> معلومات الاجتماع</h6>
+
+            <div class="row g-4">
+                <div class="col-12">
+                    <div class="form-check form-switch mb-3">
+                        <input asp-for="IsNative" class="form-check-input" id="isNativeCheck" role="switch" />
+                        <label asp-for="IsNative" class="form-check-label fw-semibold">بث من داخل الموقع (WebRTC)</label>
+                    </div>
+                    <small class="text-muted d-block mb-3">إذا كان مفعلاً، يتم البث من داخل الموقع مباشرة بدون روابط خارجية. إذا معطّل، أدخل رابط الاجتماع الخارجي.</small>
+                </div>
+                <div class="col-md-6" id="meetingUrlGroup">
+                    <label asp-for="MeetingUrl" class="form-label fw-semibold small">رابط الاجتماع</label>
+                    <input asp-for="MeetingUrl" class="form-control" dir="ltr" placeholder="https://meet.google.com/..." />
+                    <span asp-validation-for="MeetingUrl" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3" id="meetingIdGroup">
+                    <label asp-for="MeetingId" class="form-label fw-semibold small">معرف الاجتماع</label>
+                    <input asp-for="MeetingId" class="form-control" dir="ltr" placeholder="مثال: 123-456-789" />
+                    <span asp-validation-for="MeetingId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3" id="meetingPassGroup">
+                    <label asp-for="MeetingPassword" class="form-label fw-semibold small">كلمة مرور الاجتماع</label>
+                    <input asp-for="MeetingPassword" class="form-control" dir="ltr" placeholder="اختياري" />
+                    <span asp-validation-for="MeetingPassword" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+            <h6 class="fw-bold mb-3"><i class="bi bi-gear me-1"></i> إعدادات الجلسة</h6>
+
+            <div class="row g-4">
+                <div class="col-12">
+                    <div class="d-flex flex-wrap gap-4">
+                        <div class="form-check form-switch">
+                            <input asp-for="IsRecorded" class="form-check-input" role="switch" checked="@Model.IsRecorded" />
+                            <label asp-for="IsRecorded" class="form-check-label">تسجيل الجلسة</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input asp-for="AllowChat" class="form-check-input" role="switch" checked="@Model.AllowChat" />
+                            <label asp-for="AllowChat" class="form-check-label">السماح بالدردشة</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input asp-for="AllowScreenShare" class="form-check-input" role="switch" checked="@Model.AllowScreenShare" />
+                            <label asp-for="AllowScreenShare" class="form-check-label">السماح بمشاركة الشاشة</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Notes" class="form-label fw-semibold small">ملاحظات</label>
+                    <textarea asp-for="Notes" class="form-control" rows="3" placeholder="ملاحظات إضافية للمدرب (اختياري)"></textarea>
+                    <span asp-validation-for="Notes" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+            <div class="d-flex gap-2 justify-content-end">
+                <a asp-action="Index" asp-route-courseId="@course?.Id" class="btn btn-outline-secondary rounded-3 px-4">إلغاء</a>
+                <button type="submit" class="btn btn-primary rounded-3 px-4">
+                    <i class="bi bi-calendar-plus me-1"></i> جدولة الجلسة
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function () {
+            function toggleMeetingFields() {
+                if ($('#isNativeCheck').is(':checked')) {
+                    $('#meetingUrlGroup, #meetingIdGroup, #meetingPassGroup').hide();
+                } else {
+                    $('#meetingUrlGroup, #meetingIdGroup, #meetingPassGroup').show();
+                }
+            }
+            toggleMeetingFields();
+            $('#isNativeCheck').change(toggleMeetingFields);
+        });
+    </script>
+}
+
+<style>
+    .form-switch { padding-right: 2.5em; }
+    .form-switch .form-check-input { margin-right: -2.5em; }
+</style>

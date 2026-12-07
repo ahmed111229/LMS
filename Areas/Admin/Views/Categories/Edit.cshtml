@@ -1,0 +1,81 @@
+@using LMS.Models.Entities
+@{
+    var cat = ViewBag.Category as Category;
+    ViewData["Title"] = $"تعديل: {cat?.Name}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">تعديل التصنيف</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-right"></i> عودة
+    </a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form method="post" asp-action="Edit" asp-route-id="@cat?.Id">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@cat?.Id">
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="form-label">الاسم (عربي) <span class="text-danger">*</span></label>
+                    <input type="text" name="Name" class="form-control" value="@cat?.Name" required maxlength="100">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">الاسم (إنجليزي)</label>
+                    <input type="text" name="NameEn" class="form-control" value="@cat?.NameEn" dir="ltr" maxlength="100">
+                </div>
+                <div class="col-12">
+                    <label class="form-label">الوصف</label>
+                    <textarea name="Description" class="form-control" rows="3" maxlength="500">@cat?.Description</textarea>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">التصنيف الأب</label>
+                    <select name="ParentCategoryId" class="form-select">
+                        <option value="">لا يوجد (تصنيف رئيسي)</option>
+                        @if (ViewBag.ParentCategories != null)
+                        {
+                            foreach (var c in ViewBag.ParentCategories)
+                            {
+                                if (c.Id != cat?.Id)
+                                {
+                                    <option value="@c.Id" selected="@(c.Id == cat?.ParentCategoryId)">@c.Name</option>
+                                }
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">الأيقونة</label>
+                    <input type="text" name="Icon" class="form-control" value="@cat?.Icon" placeholder="bi-folder" dir="ltr">
+                    <small class="text-muted">اسم أيقونة Bootstrap Icons</small>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">ترتيب العرض</label>
+                    <input type="number" name="DisplayOrder" class="form-control" value="@(cat?.DisplayOrder ?? 0)" min="0">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input type="checkbox" name="IsActive" class="form-check-input" value="true" @(cat?.IsActive == true ? "checked" : "") id="isActive">
+                        <label class="form-check-label" for="isActive">نشط</label>
+                        <input type="hidden" name="IsActive" value="false">
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+            <div class="d-flex gap-2 justify-content-end">
+                <a asp-action="Index" class="btn btn-secondary">إلغاء</a>
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-save"></i> حفظ التغييرات
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

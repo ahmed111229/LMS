@@ -1,0 +1,163 @@
+@{
+    ViewData["Title"] = "إدارة المستخدمين";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">إدارة المستخدمين</h1>
+    <a asp-area="Admin" asp-controller="Users" asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-person-plus"></i> مستخدم جديد
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small">بحث</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="اسم، بريد، هاتف..." value="@ViewBag.Search">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">الدور</label>
+                <select name="role" class="form-select">
+                    <option value="">كل الأدوار</option>
+                    @if (ViewBag.AllRoles != null)
+                    {
+                        foreach (var r in ViewBag.AllRoles)
+                        {
+                            <option value="@r.Name" selected="@(ViewBag.CurrentRole == r.Name)">@r.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> تصفية</button>
+            </div>
+            <div class="col-md-2">
+                <a asp-action="Users" class="btn btn-outline-secondary w-100"><i class="bi bi-x-circle"></i> إعادة</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>الاسم</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>الهاتف</th>
+                        <th>الأدوار</th>
+                        <th>الحالة</th>
+                        <th>تاريخ التسجيل</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.Users != null && ViewBag.Users.Count > 0)
+                    {
+                        int i = 1;
+                        foreach (var user in ViewBag.Users)
+                        {
+                            var roles = ViewBag.UserRoles.ContainsKey(user.Id) ? ViewBag.UserRoles[user.Id] : new List<string>();
+                            <tr>
+                                <td>@user.Id</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                                            <span class="small fw-bold text-primary">@user.FirstName[0]@user.LastName[0]</span>
+                                        </div>
+                                        <div>
+                                            <span class="fw-medium">@user.FullName</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@user.Email</td>
+                                <td>@user.PhoneNumber</td>
+                                <td>
+                                    @if (roles.Any())
+                                    {
+                                        foreach (var role in roles)
+                                        {
+                                            <span class="badge @(role switch {
+                                                "Admin" => "bg-danger",
+                                                "Instructor" => "bg-success",
+                                                "Student" => "bg-primary",
+                                                _ => "bg-secondary"
+                                            }) me-1">@role</span>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge @(user.IsActive ? "bg-success" : "bg-secondary")">
+                                        @(user.IsActive ? "نشط" : "غير نشط")
+                                    </span>
+                                </td>
+                                <td class="small text-muted">@user.CreatedAt.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-area="Admin" asp-controller="Users" asp-action="Edit" asp-route-id="@user.Id" class="btn btn-outline-primary" title="تعديل">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form method="post" asp-area="Admin" asp-action="ToggleUserStatus" asp-route-id="@user.Id" class="d-inline" onsubmit="return confirm('@(user.IsActive ? "تعطيل" : "تفعيل") هذا المستخدم؟')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-warning" title="@(user.IsActive ? "تعطيل" : "تفعيل")">
+                                                <i class="bi @(user.IsActive ? "bi-pause-circle" : "bi-play-circle")"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" asp-area="Admin" asp-action="DeleteUser" asp-route-id="@user.Id" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا المستخدم؟')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger" title="حذف">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="bi bi-people fs-1 d-block mb-2"></i>
+                                لا يوجد مستخدمين
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @if (ViewBag.TotalPages > 1)
+    {
+        <div class="card-footer bg-white border-0">
+            <nav>
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Users" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-search="@ViewBag.Search" asp-route-role="@ViewBag.CurrentRole">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    @for (int p = 1; p <= ViewBag.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == ViewBag.CurrentPage ? "active" : "")">
+                            <a class="page-link" asp-action="Users" asp-route-page="@p" asp-route-search="@ViewBag.Search" asp-route-role="@ViewBag.CurrentRole">@p</a>
+                        </li>
+                    }
+                    <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="Users" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-search="@ViewBag.Search" asp-route-role="@ViewBag.CurrentRole">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

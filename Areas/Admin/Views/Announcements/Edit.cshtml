@@ -1,0 +1,110 @@
+@{
+    var ann = ViewBag.Announcement as dynamic;
+    ViewData["Title"] = $"تعديل: {ann?.Title}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">تعديل الإعلان</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-right"></i> عودة
+    </a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form method="post" asp-action="Edit" asp-route-id="@ann?.Id">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@ann?.Id">
+
+            <div class="row g-4">
+                <div class="col-12">
+                    <label class="form-label">العنوان <span class="text-danger">*</span></label>
+                    <input type="text" name="Title" class="form-control" value="@ann?.Title" required maxlength="200">
+                </div>
+                <div class="col-12">
+                    <label class="form-label">المحتوى <span class="text-danger">*</span></label>
+                    <textarea name="Content" class="form-control" rows="6" required>@ann?.Content</textarea>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">الكورس (اختياري)</label>
+                    <select name="CourseId" class="form-select">
+                        <option value="">عام (جميع الكورسات)</option>
+                        @if (ViewBag.Courses != null)
+                        {
+                            foreach (var c in ViewBag.Courses)
+                            {
+                                <option value="@c.Id" selected="@(c.Id == ann?.CourseId)">@c.Title</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">النوع <span class="text-danger">*</span></label>
+                    <select name="Type" class="form-select" required>
+                        <option value="General" selected="@(ann?.Type == "General")">عام</option>
+                        <option value="Course" selected="@(ann?.Type == "Course")">خاص بكورس</option>
+                        <option value="System" selected="@(ann?.Type == "System")">نظام</option>
+                        <option value="Promotion" selected="@(ann?.Type == "Promotion")">ترويجي</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">الأولوية <span class="text-danger">*</span></label>
+                    <select name="Priority" class="form-select" required>
+                        <option value="1" selected="@(ann?.Priority == 1)">منخفضة</option>
+                        <option value="2" selected="@(ann?.Priority == 2)">عادية</option>
+                        <option value="3" selected="@(ann?.Priority == 3)">متوسطة</option>
+                        <option value="4" selected="@(ann?.Priority == 4)">عالية</option>
+                        <option value="5" selected="@(ann?.Priority == 5)">عاجلة</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">تاريخ النشر</label>
+                    <input type="datetime-local" name="PublishAt" class="form-control" value="@ann?.PublishAt?.ToString("yyyy-MM-ddTHH:mm")">
+                    <small class="text-muted">اتركه فارغاً للنشر الفوري</small>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">تاريخ الانتهاء</label>
+                    <input type="datetime-local" name="ExpireAt" class="form-control" value="@ann?.ExpireAt?.ToString("yyyy-MM-ddTHH:mm")">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input type="checkbox" name="IsPublished" class="form-check-input" value="true" @(ann?.IsPublished == true ? "checked" : "") id="isPublished">
+                        <label class="form-check-label" for="isPublished">منشور</label>
+                        <input type="hidden" name="IsPublished" value="false">
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input type="checkbox" name="SendNotification" class="form-check-input" value="true" @(ann?.SendNotification == true ? "checked" : "") id="sendNotification">
+                                <label class="form-check-label" for="sendNotification">إرسال إشعار</label>
+                                <input type="hidden" name="SendNotification" value="false">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input type="checkbox" name="SendEmail" class="form-check-input" value="true" @(ann?.SendEmail == true ? "checked" : "") id="sendEmail">
+                                <label class="form-check-label" for="sendEmail">إرسال بريد إلكتروني</label>
+                                <input type="hidden" name="SendEmail" value="false">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+            <div class="d-flex gap-2 justify-content-end">
+                <a asp-action="Index" class="btn btn-secondary">إلغاء</a>
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-save"></i> حفظ التغييرات
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

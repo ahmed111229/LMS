@@ -1,0 +1,208 @@
+@using LMS.Models.Entities
+@model IEnumerable<Course>
+@{
+    ViewData["Title"] = "الدورات التدريبية";
+    var courseList = Model?.ToList() ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-book ms-2"></i>الدورات التدريبية</h4>
+        <p class="text-muted mb-0 small">إدارة دوراتك التدريبية</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary rounded-3">
+        <i class="bi bi-plus-lg ms-1"></i>دورة جديدة
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small">بحث</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="عنوان الدورة، الكود..." value="@ViewBag.Search" />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">الحالة</label>
+                <select name="status" class="form-select">
+                    <option value="">الكل</option>
+                    <option value="Draft" selected="@(ViewBag.StatusFilter == "Draft")">مسودة</option>
+                    <option value="PendingReview" selected="@(ViewBag.StatusFilter == "PendingReview")">قيد المراجعة</option>
+                    <option value="Published" selected="@(ViewBag.StatusFilter == "Published")">منشورة</option>
+                    <option value="Archived" selected="@(ViewBag.StatusFilter == "Archived")">مؤرشفة</option>
+                    <option value="Rejected" selected="@(ViewBag.StatusFilter == "Rejected")">مرفوضة</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">&nbsp;</label>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> بحث</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (courseList.Any())
+{
+    <div class="row g-4">
+        @foreach (var course in courseList)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm rounded-3 h-100">
+                    <div class="position-relative">
+                        <img src="@(course.ThumbnailUrl ?? "/images/default-course.png")" class="card-img-top rounded-top-3" alt="@course.Title" style="height:160px;object-fit:cover" />
+                        <span class="badge bg-@(course.Status switch {
+                            CourseStatus.Published => "success",
+                            CourseStatus.Draft => "secondary",
+                            CourseStatus.PendingReview => "warning text-dark",
+                            CourseStatus.Archived => "dark",
+                            CourseStatus.Rejected => "danger",
+                            _ => "secondary"
+                        }) position-absolute top-0 start-0 m-2 rounded-pill">
+                            @(course.Status switch {
+                                CourseStatus.Draft => "مسودة",
+                                CourseStatus.PendingReview => "قيد المراجعة",
+                                CourseStatus.Published => "منشورة",
+                                CourseStatus.Archived => "مؤرشفة",
+                                CourseStatus.Rejected => "مرفوضة",
+                                _ => ""
+                            })
+                        </span>
+                        @if (course.DiscountPrice.HasValue && course.DiscountPrice > 0 && course.DiscountPrice < course.Price)
+                        {
+                            <span class="badge bg-danger position-absolute top-0 end-0 m-2 rounded-pill">
+                                خصم @((100 - (int)(course.DiscountPrice.Value / course.Price * 100)).ToString("0"))%
+                            </span>
+                        }
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-1 mb-1">
+                            <small class="text-muted">@course.Category?.Name</small>
+                            @if (course.Type == CourseType.Live)
+                            {
+                                <span class="badge bg-danger rounded-pill small">مباشر</span>
+                            }
+                        </div>
+                        <h6 class="fw-bold mb-2">@course.Title</h6>
+                        <div class="d-flex align-items-center gap-3 mb-2 small text-muted">
+                            <span><i class="bi bi-people ms-1"></i>@(course.Enrollments?.Count ?? 0) طالب</span>
+                            @if (course.DurationHours > 0)
+                            {
+                                <span><i class="bi bi-clock ms-1"></i>@course.DurationHours ساعة</span>
+                            }
+                        </div>
+                        @if (course.Reviews != null && course.Reviews.Any())
+                        {
+                            <div class="mb-2">
+                                @{
+                                    var avgRating = course.Reviews.Any() ? course.Reviews.Average(r => (double)r.Rating) : 0;
+                                }
+                                @for (int s = 1; s <= 5; s++)
+                                {
+                                    if (s <= (int)avgRating)
+                                    {
+                                        <i class="bi bi-star-fill text-warning small"></i>
+                                    }
+                                    else if (s - 0.5 <= avgRating)
+                                    {
+                                        <i class="bi bi-star-half text-warning small"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-star text-warning small"></i>
+                                    }
+                                }
+                                <small class="text-muted me-1">(@avgRating.ToString("0.0"))</small>
+                            </div>
+                        }
+                        <div class="d-flex align-items-center gap-2">
+                            @if (course.DiscountPrice.HasValue && course.DiscountPrice > 0 && course.DiscountPrice < course.Price)
+                            {
+                                <span class="text-decoration-line-through text-muted small">@course.Price.ToString("N2") ج.م</span>
+                                <span class="fw-bold text-primary">@course.DiscountPrice.Value.ToString("N2") ج.م</span>
+                            }
+                            else if (course.Price > 0)
+                            {
+                                <span class="fw-bold text-primary">@course.Price.ToString("N2") ج.م</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">مجانية</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-0 pt-0 pb-3 px-3">
+                        <div class="d-flex flex-wrap gap-1">
+                            <a asp-action="Edit" asp-route-id="@course.Id" class="btn btn-sm btn-outline-primary rounded-pill" title="تعديل">
+                                <i class="bi bi-pencil"></i> تعديل
+                            </a>
+                            <a asp-action="Details" asp-route-id="@course.Id" class="btn btn-sm btn-outline-info rounded-pill" title="تفاصيل">
+                                <i class="bi bi-eye"></i> تفاصيل
+                            </a>
+                            <a asp-action="Modules" asp-route-id="@course.Id" class="btn btn-sm btn-outline-success rounded-pill" title="إدارة المحتوى">
+                                <i class="bi bi-collection"></i> المحتوى
+                            </a>
+                            @if (course.Status == CourseStatus.Published)
+                            {
+                                <form method="post" asp-action="Unpublish" asp-route-id="@course.Id" class="d-inline"
+                                      onsubmit="return confirm('إلغاء نشر هذه الدورة؟')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-warning rounded-pill" title="إلغاء النشر">
+                                        <i class="bi bi-pause-circle"></i> إيقاف النشر
+                                    </button>
+                                </form>
+                            }
+                            else if (course.Status == CourseStatus.Draft || course.Status == CourseStatus.Rejected)
+                            {
+                                <form method="post" asp-action="Publish" asp-route-id="@course.Id" class="d-inline"
+                                      onsubmit="return confirm('نشر هذه الدورة؟')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-success rounded-pill" title="نشر">
+                                        <i class="bi bi-send"></i> نشر
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    if (ViewBag.TotalPages > 1)
+    {
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center mb-0">
+                <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.StatusFilter">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                @for (int p = 1; p <= ViewBag.TotalPages; p++)
+                {
+                    <li class="page-item @(p == ViewBag.CurrentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.StatusFilter">@p</a>
+                    </li>
+                }
+                <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.StatusFilter">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    }
+}
+else
+{
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-book fs-1 d-block mb-3"></i>
+        <h5>لا توجد دورات تدريبية</h5>
+        <p>لم تقم بإنشاء أي دورات بعد</p>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg ms-1"></i>إنشاء دورة جديدة
+        </a>
+    </div>
+}

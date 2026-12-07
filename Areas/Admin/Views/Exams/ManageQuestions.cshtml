@@ -1,0 +1,364 @@
+@model List<ExamQuestion>
+@{
+    ViewData["Title"] = ViewBag.PageTitle;
+    var exam = ViewBag.Exam as Exam;
+}
+
+@if (exam == null)
+{
+    <div class="alert alert-danger">الاختبار غير موجود</div>
+    return;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-list-check ms-2"></i>@ViewBag.PageTitle</h4>
+        <p class="text-muted mb-0 small">@exam.Title - @exam.QuestionsCount سؤال | @exam.TotalMarks درجة</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Details" asp-route-id="@exam.Id" class="btn btn-outline-secondary rounded-3">
+            <i class="bi bi-arrow-right ms-1"></i>العودة
+        </a>
+        <button type="button" class="btn btn-primary rounded-3" data-bs-toggle="modal" data-bs-target="#addQuestionModal">
+            <i class="bi bi-plus-lg ms-1"></i>إضافة سؤال
+        </button>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-0">
+        @if (Model.Any())
+        {
+            <div class="list-group list-group-flush">
+                @foreach (var question in Model.OrderBy(q => q.Order))
+                {
+                    <div class="list-group-item py-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1 ms-3">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="badge bg-secondary rounded-pill">@question.Order</span>
+                                    <span class="badge bg-@(question.Type == QuestionType.MultipleChoice ? "primary" : "success") rounded-pill">
+                                        @(question.Type == QuestionType.MultipleChoice ? "اختيار من متعدد" : "صح/خطأ")
+                                    </span>
+                                    <span class="badge bg-light text-dark">@question.Marks درجة</span>
+                                </div>
+                                <h6 class="fw-semibold mb-2">@question.QuestionText</h6>
+                                @if (question.Options != null && question.Options.Any())
+                                {
+                                    <div class="ms-3">
+                                        @foreach (var option in question.Options.OrderBy(o => o.Order))
+                                        {
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                @if (question.Type == QuestionType.TrueFalse)
+                                                {
+                                                    <input type="radio" disabled="@true" checked="@option.IsCorrect" class="form-check-input" />
+                                                }
+                                                else
+                                                {
+                                                    <input type="checkbox" disabled="@true" checked="@option.IsCorrect" class="form-check-input" />
+                                                }
+                                                <span class="small @(option.IsCorrect ? "text-success fw-bold" : "")">
+                                                    @option.OptionText
+                                                    @if (option.IsCorrect)
+                                                    {
+                                                        <i class="bi bi-check-circle-fill text-success ms-1"></i>
+                                                    }
+                                                </span>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button type="button" class="btn btn-sm btn-outline-info" title="تعديل"
+                                        data-bs-toggle="modal" data-bs-target="#editQuestionModal"
+                                        data-id="@question.Id"
+                                        data-text="@question.QuestionText"
+                                        data-marks="@question.Marks"
+                                        data-order="@question.Order"
+                                        data-type="@((int)question.Type)">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <form asp-action="DeleteQuestion" asp-route-id="@question.Id" asp-route-examId="@exam.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('هل أنت متأكد من حذف هذا السؤال؟')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-question-circle fs-1 d-block mb-3"></i>
+                <h5>لا توجد أسئلة</h5>
+                <p>لم تقم بإضافة أي أسئلة لهذا الاختبار بعد</p>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addQuestionModal">
+                    <i class="bi bi-plus-lg ms-1"></i>إضافة سؤال
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Edit Question Modal (single modal for all questions) -->
+<div class="modal fade" id="editQuestionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form asp-action="EditQuestion" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editQuestionId" />
+                <input type="hidden" name="examId" value="@exam.Id" />
+                <div class="modal-header">
+                    <h5 class="modal-title">تعديل السؤال</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">نوع السؤال</label>
+                        <select name="questionType" class="form-select" id="editQuestionTypeSelect">
+                            <option value="1">اختيار من متعدد</option>
+                            <option value="2">صح/خطأ</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">نص السؤال <span class="text-danger">*</span></label>
+                        <textarea name="questionText" id="editQuestionText" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">الدرجة <span class="text-danger">*</span></label>
+                            <input type="number" name="marks" id="editQuestionMarks" class="form-control" min="1" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">الترتيب</label>
+                            <input type="number" name="order" id="editQuestionOrder" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div id="editMultipleChoiceSection">
+                        <label class="form-label fw-semibold">الخيارات</label>
+                        <div id="editOptionsContainer"></div>
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="addEditOption()">
+                            <i class="bi bi-plus-lg ms-1"></i>إضافة خيار
+                        </button>
+                    </div>
+
+                    <div id="editTrueFalseSection" style="display:none">
+                        <label class="form-label fw-semibold">الإجابة الصحيحة</label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check">
+                                <input type="radio" name="correctAnswer" value="true" class="form-check-input" id="editTfTrue" />
+                                <label class="form-check-label" for="editTfTrue">صح</label>
+                            </div>
+                            <div class="form-check">
+                                <input type="radio" name="correctAnswer" value="false" class="form-check-input" id="editTfFalse" />
+                                <label class="form-check-label" for="editTfFalse">خطأ</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add Question Modal -->
+<div class="modal fade" id="addQuestionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form asp-action="AddQuestion" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="examId" value="@exam.Id" />
+                <div class="modal-header">
+                    <h5 class="modal-title">إضافة سؤال جديد</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">نوع السؤال</label>
+                        <select name="questionType" class="form-select" id="questionTypeSelect">
+                            <option value="1">اختيار من متعدد</option>
+                            <option value="2">صح/خطأ</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">نص السؤال <span class="text-danger">*</span></label>
+                        <textarea name="questionText" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">الدرجة <span class="text-danger">*</span></label>
+                            <input type="number" name="marks" class="form-control" value="1" min="1" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">الترتيب</label>
+                            <input type="number" name="order" class="form-control" value="0" />
+                        </div>
+                    </div>
+
+                    <div id="multipleChoiceSection">
+                        <label class="form-label fw-semibold">الخيارات</label>
+                        <div id="optionsContainer">
+                            @for (int i = 1; i <= 4; i++)
+                            {
+                                <div class="input-group mb-2">
+                                    <div class="input-group-text">
+                                        <input type="checkbox" name="isCorrect" value="true" class="form-check-input mt-0" />
+                                        <input type="hidden" name="isCorrect" value="false" />
+                                    </div>
+                                    <input type="text" name="optionTexts" class="form-control" placeholder="الخيار @i" />
+                                    <span class="input-group-text">@i</span>
+                                </div>
+                            }
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="addOption()">
+                            <i class="bi bi-plus-lg ms-1"></i>إضافة خيار
+                        </button>
+                    </div>
+
+                    <div id="trueFalseSection" style="display:none">
+                        <label class="form-label fw-semibold">الإجابة الصحيحة</label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check">
+                                <input type="radio" name="correctAnswer" value="true" class="form-check-input" id="tfTrue" checked />
+                                <label class="form-check-label" for="tfTrue">صح</label>
+                            </div>
+                            <div class="form-check">
+                                <input type="radio" name="correctAnswer" value="false" class="form-check-input" id="tfFalse" />
+                                <label class="form-check-label" for="tfFalse">خطأ</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">إضافة السؤال</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var questionsData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(q => new {
+            q.Id,
+            q.QuestionText,
+            q.Marks,
+            q.Order,
+            Type = (int)q.Type,
+            Options = q.Options.Select(o => new { o.Id, o.OptionText, o.IsCorrect, o.Order })
+        }), new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
+
+        var editModal = document.getElementById('editQuestionModal');
+        if (editModal) {
+            editModal.addEventListener('show.bs.modal', function (event) {
+                var btn = event.relatedTarget;
+                if (!btn) return;
+                var id = parseInt(btn.getAttribute('data-id'));
+                var text = btn.getAttribute('data-text') || '';
+                var marks = parseInt(btn.getAttribute('data-marks')) || 0;
+                var order = parseInt(btn.getAttribute('data-order')) || 0;
+                var type = parseInt(btn.getAttribute('data-type')) || 1;
+
+                document.getElementById('editQuestionId').value = id;
+                document.getElementById('editQuestionText').value = text;
+                document.getElementById('editQuestionMarks').value = marks;
+                document.getElementById('editQuestionOrder').value = order;
+
+                var typeSelect = document.getElementById('editQuestionTypeSelect');
+                typeSelect.value = type;
+                toggleEditQuestionType();
+
+                var container = document.getElementById('editOptionsContainer');
+                container.innerHTML = '';
+
+                var q = null;
+                if (questionsData) {
+                    q = questionsData.find(function(x) { return x.id === id; });
+                }
+
+                var options = q && q.options ? q.options : null;
+                if (type === 1 && options) {
+                    var count = 0;
+                    options.forEach(function(opt) {
+                        count++;
+                        var div = document.createElement('div');
+                        div.className = 'input-group mb-2';
+                        div.innerHTML = '<div class="input-group-text">'
+                            + '<input type="checkbox" name="isCorrect" value="true" class="form-check-input mt-0"' + (opt.isCorrect ? ' checked' : '') + ' />'
+                            + '<input type="hidden" name="isCorrect" value="false" />'
+                            + '</div>'
+                            + '<input type="text" name="optionTexts" class="form-control" value="' + opt.optionText.replace(/"/g, '&quot;') + '" placeholder="\u0627\u0644\u062e\u064a\u0627\u0631 ' + count + '" />'
+                            + '<input type="hidden" name="optionIds" value="' + opt.id + '" />'
+                            + '<span class="input-group-text">' + count + '</span>';
+                        container.appendChild(div);
+                    });
+                }
+                if (type === 2 && options && options.length > 0) {
+                    var correctVal = options[0].isCorrect ? 'true' : 'false';
+                    document.getElementById('editTfTrue').checked = correctVal === 'true';
+                    document.getElementById('editTfFalse').checked = correctVal === 'false';
+                }
+            });
+        }
+
+        function toggleQuestionType() {
+            var type = document.getElementById('questionTypeSelect').value;
+            document.getElementById('multipleChoiceSection').style.display = type === '1' ? 'block' : 'none';
+            document.getElementById('trueFalseSection').style.display = type === '2' ? 'block' : 'none';
+        }
+        document.getElementById('questionTypeSelect').addEventListener('change', toggleQuestionType);
+        toggleQuestionType();
+
+        function toggleEditQuestionType() {
+            var type = document.getElementById('editQuestionTypeSelect').value;
+            document.getElementById('editMultipleChoiceSection').style.display = type === '1' ? 'block' : 'none';
+            document.getElementById('editTrueFalseSection').style.display = type === '2' ? 'block' : 'none';
+        }
+        var ets = document.getElementById('editQuestionTypeSelect');
+        if (ets) {
+            ets.addEventListener('change', toggleEditQuestionType);
+            toggleEditQuestionType();
+        }
+
+        function addOption() {
+            var container = document.getElementById('optionsContainer');
+            var count = container.children.length + 1;
+            var div = document.createElement('div');
+            div.className = 'input-group mb-2';
+            div.innerHTML = '<div class="input-group-text">'
+                + '<input type="checkbox" name="isCorrect" value="true" class="form-check-input mt-0" />'
+                + '<input type="hidden" name="isCorrect" value="false" />'
+                + '</div>'
+                + '<input type="text" name="optionTexts" class="form-control" placeholder="\u0627\u0644\u062e\u064a\u0627\u0631 ' + count + '" />'
+                + '<span class="input-group-text">' + count + '</span>';
+            container.appendChild(div);
+        }
+
+        function addEditOption() {
+            var container = document.getElementById('editOptionsContainer');
+            var count = container.children.length + 1;
+            var div = document.createElement('div');
+            div.className = 'input-group mb-2';
+            div.innerHTML = '<div class="input-group-text">'
+                + '<input type="checkbox" name="isCorrect" value="true" class="form-check-input mt-0" />'
+                + '<input type="hidden" name="isCorrect" value="false" />'
+                + '</div>'
+                + '<input type="text" name="optionTexts" class="form-control" placeholder="\u0627\u0644\u062e\u064a\u0627\u0631 ' + count + '" />'
+                + '<input type="hidden" name="optionIds" value="0" />'
+                + '<span class="input-group-text">' + count + '</span>';
+            container.appendChild(div);
+        }
+    </script>
+}

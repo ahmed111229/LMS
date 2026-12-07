@@ -1,0 +1,66 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "إعلان جديد";
+    var courses = ViewBag.Courses as List<Course> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="bi bi-plus-circle ms-2"></i>إعلان جديد</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-right"></i> عودة</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form method="post" asp-action="Create">
+            @Html.AntiForgeryToken()
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="form-label">الدورة <span class="text-danger">*</span></label>
+                    <select name="courseId" class="form-select" required>
+                        <option value="">اختر دورة</option>
+                        @foreach (var c in courses)
+                        {
+                            <option value="@c.Id">@c.Title</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">العنوان <span class="text-danger">*</span></label>
+                    <input type="text" name="title" class="form-control" required maxlength="200">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">النوع</label>
+                    <select name="type" class="form-select">
+                        <option value="1">عام</option>
+                        <option value="2">دورة</option>
+                        <option value="3">اختبار</option>
+                        <option value="4">جدول</option>
+                        <option value="5">صيانة</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">الأولوية</label>
+                    <select name="priority" class="form-select">
+                        <option value="1">منخفضة</option>
+                        <option value="2" selected>عادية</option>
+                        <option value="3">عالية</option>
+                        <option value="4">حرجة</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check">
+                        <input type="checkbox" name="sendNotification" value="true" class="form-check-input" id="sendNotification" checked>
+                        <label class="form-check-label" for="sendNotification">إرسال إشعار للطلاب</label>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">المحتوى <span class="text-danger">*</span></label>
+                    <textarea name="content" class="form-control" rows="5" required></textarea>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary rounded-3"><i class="bi bi-send ms-1"></i> نشر الإعلان</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

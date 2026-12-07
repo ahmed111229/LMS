@@ -1,0 +1,104 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "الجدول الأسبوعي";
+    var grouped = ViewBag.Grouped as Dictionary<DayOfWeek, List<CourseSchedule>>;
+    var courseId = ViewBag.CourseId as int?;
+    var dayNames = new Dictionary<DayOfWeek, string>
+    {
+        { DayOfWeek.Saturday, "السبت" },
+        { DayOfWeek.Sunday, "الأحد" },
+        { DayOfWeek.Monday, "الإثنين" },
+        { DayOfWeek.Tuesday, "الثلاثاء" },
+        { DayOfWeek.Wednesday, "الأربعاء" },
+        { DayOfWeek.Thursday, "الخميس" },
+        { DayOfWeek.Friday, "الجمعة" }
+    };
+    var today = DateTime.UtcNow.DayOfWeek;
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 fw-bold mb-0"><i class="bi bi-calendar-week ms-2"></i>الجدول الأسبوعي</h1>
+    <a asp-action="Create" asp-route-courseId="@courseId" class="btn btn-primary rounded-pill"><i class="bi bi-plus-lg"></i> إضافة موعد</a>
+</div>
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-4">
+        <select name="courseId" class="form-select" asp-items="ViewBag.CourseList" onchange="this.form.submit()">
+            <option value="">جميع الدورات</option>
+        </select>
+    </div>
+</form>
+<div class="table-responsive">
+    <table class="table table-bordered text-center align-middle" style="min-width:1100px;">
+        <thead class="table-dark">
+            <tr>
+                <th style="width:120px;">اليوم</th>
+                <th>الدورة</th>
+                <th>الوقت</th>
+                <th>المدرب</th>
+                <th>المكان</th>
+                <th>رابط الاجتماع</th>
+                <th style="width:100px;">إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                var maxSlots = grouped!.Values.Max(g => g.Count);
+            }
+            @if (maxSlots == 0)
+            {
+                <tr>
+                    <td colspan="7" class="text-muted py-4">لا توجد مواعيد مجدولة</td>
+                </tr>
+            }
+            else
+            {
+                for (int row = 0; row < maxSlots; row++)
+                {
+                    <tr>
+                        @foreach (var day in new[] { DayOfWeek.Saturday, DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday })
+                        {
+                            var slots = grouped[day];
+                            var dayClass = day == today ? "table-primary" : "";
+                            if (row < slots.Count)
+                            {
+                                var s = slots[row];
+                                <td class="@dayClass fw-semibold">@dayNames[day]</td>
+                                <td class="fw-bold small">@s.Course?.Title</td>
+                                <td class="small">@s.StartTime.ToString(@"hh\:mm") - @s.EndTime.ToString(@"hh\:mm")</td>
+                                <td class="small">@s.Course?.Instructor?.User?.FullName</td>
+                                <td class="small">@(s.Location ?? "—")</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(s.MeetingUrl))
+                                    {
+                                        <a href="@s.MeetingUrl" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill"><i class="bi bi-camera-video"></i></a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-warning rounded-pill"><i class="bi bi-pencil"></i></a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" onclick="deleteSchedule(@s.Id, @s.CourseId)"><i class="bi bi-trash"></i></button>
+                                </td>
+                            }
+                            else
+                            {
+                                <td class="@dayClass"></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            }
+                        }
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+<form id="deleteForm" method="post" asp-action="Delete" style="display:none;">@Html.AntiForgeryToken()<input name="id" id="deleteId" /></form>
+<script>
+    function deleteSchedule(id, courseId) { if (confirm('حذف هذا الموعد؟')) { document.getElementById('deleteId').value = id; document.getElementById('deleteForm').submit(); } }
+</script>

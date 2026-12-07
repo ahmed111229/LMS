@@ -1,0 +1,184 @@
+@{
+    ViewData["Title"] = "إدارة الإعلانات";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">إدارة الإعلانات</h1>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> إعلان جديد
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small">النوع</label>
+                <select name="type" class="form-select">
+                    <option value="">الكل</option>
+                    <option value="General" selected="@(ViewBag.TypeFilter == "General")">عام</option>
+                    <option value="Course" selected="@(ViewBag.TypeFilter == "Course")">كورس</option>
+                    <option value="System" selected="@(ViewBag.TypeFilter == "System")">نظام</option>
+                    <option value="Promotion" selected="@(ViewBag.TypeFilter == "Promotion")">ترويجي</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">الحالة</label>
+                <select name="status" class="form-select">
+                    <option value="">الكل</option>
+                    <option value="published" selected="@(ViewBag.StatusFilter == "published")">منشورة</option>
+                    <option value="draft" selected="@(ViewBag.StatusFilter == "draft")">مسودة</option>
+                    <option value="scheduled" selected="@(ViewBag.StatusFilter == "scheduled")">مجدولة</option>
+                    <option value="expired" selected="@(ViewBag.StatusFilter == "expired")">منتهية</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">بحث</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="عنوان الإعلان..." value="@ViewBag.Search">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> تصفية</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>العنوان</th>
+                        <th>الكورس</th>
+                        <th>النوع</th>
+                        <th>الأولوية</th>
+                        <th>الحالة</th>
+                        <th>تاريخ النشر</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.Announcements != null && ViewBag.Announcements.Count > 0)
+                    {
+                        foreach (var ann in ViewBag.Announcements)
+                        {
+                            <tr>
+                                <td class="fw-medium">@ann.Title</td>
+                                <td class="small">
+                                    @(ann.Course?.Title ?? "—")
+                                    @if (ann.Course == null)
+                                    {
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary">عام</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge @(ann.Type switch {
+                                        "General" => "bg-primary",
+                                        "Course" => "bg-info",
+                                        "System" => "bg-warning text-dark",
+                                        "Promotion" => "bg-success",
+                                        _ => "bg-secondary"
+                                    })">
+                                        @(ann.Type switch
+                                        {
+                                            "General" => "عام",
+                                            "Course" => "كورس",
+                                            "System" => "نظام",
+                                            "Promotion" => "ترويجي",
+                                            _ => ann.Type
+                                        })
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge @(ann.Priority switch {
+                                        1 => "bg-secondary",
+                                        2 => "bg-info",
+                                        3 => "bg-warning text-dark",
+                                        4 => "bg-orange",
+                                        5 => "bg-danger",
+                                        _ => "bg-light text-dark"
+                                    })">
+                                        @(ann.Priority switch
+                                        {
+                                            1 => "منخفضة",
+                                            2 => "عادية",
+                                            3 => "متوسطة",
+                                            4 => "عالية",
+                                            5 => "عاجلة",
+                                            _ => ann.Priority.ToString()
+                                        })
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge @(ann.IsPublished ? "bg-success" : "bg-secondary")">
+                                        @(ann.IsPublished ? "منشورة" : "مسودة")
+                                    </span>
+                                </td>
+                                <td class="small text-muted">
+                                    @(ann.PublishAt?.ToString("yyyy-MM-dd HH:mm") ?? ann.CreatedAt.ToString("yyyy-MM-dd"))
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Edit" asp-route-id="@ann.Id" class="btn btn-outline-primary" title="تعديل">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form method="post" asp-action="TogglePublish" asp-route-id="@ann.Id" class="d-inline" onsubmit="return confirm('@(ann.IsPublished ? "إلغاء نشر" : "نشر") هذا الإعلان؟')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-warning" title="@(ann.IsPublished ? "إلغاء النشر" : "نشر")">
+                                                <i class="bi @(ann.IsPublished ? "bi-pause-circle" : "bi-play-circle")"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" asp-action="Delete" asp-route-id="@ann.Id" class="d-inline" onsubmit="return confirm('حذف هذا الإعلان؟')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger" title="حذف">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-megaphone fs-1 d-block mb-2"></i>
+                                لا توجد إعلانات
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @if (ViewBag.TotalPages > 1)
+    {
+        <div class="card-footer bg-white border-0">
+            <nav>
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-search="@ViewBag.Search" asp-route-type="@ViewBag.TypeFilter" asp-route-status="@ViewBag.StatusFilter">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    @for (int p = 1; p <= ViewBag.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == ViewBag.CurrentPage ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-search="@ViewBag.Search" asp-route-type="@ViewBag.TypeFilter" asp-route-status="@ViewBag.StatusFilter">@p</a>
+                        </li>
+                    }
+                    <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-search="@ViewBag.Search" asp-route-type="@ViewBag.TypeFilter" asp-route-status="@ViewBag.StatusFilter">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

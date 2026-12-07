@@ -1,0 +1,105 @@
+@{
+    ViewData["Title"] = "الأرباح";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-currency-dollar ms-2"></i>الأرباح</h4>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3 bg-success bg-opacity-10">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-wallet2 fs-1 text-success d-block mb-2"></i>
+                <h3 class="fw-bold mb-0">@ViewBag.TotalRevenue.ToString("N2") ج.م</h3>
+                <small class="text-muted">إجمالي الإيرادات</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3 bg-primary bg-opacity-10">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-people fs-1 text-primary d-block mb-2"></i>
+                <h3 class="fw-bold mb-0">@ViewBag.TotalStudents</h3>
+                <small class="text-muted">الطلاب المسجلين</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3 bg-info bg-opacity-10">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-book fs-1 text-info d-block mb-2"></i>
+                <h3 class="fw-bold mb-0">@ViewBag.TotalCourses</h3>
+                <small class="text-muted">عدد الدورات</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.PayRate > 0)
+{
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3"><i class="bi bi-gear ms-2"></i>نظام الدفع</h5>
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle ms-2"></i>
+                @if ((InstructorPayType)ViewBag.PayType == InstructorPayType.Hourly)
+                {
+                    <span>يتم الدفع لك بالساعة: <strong>@ViewBag.PayRate.ToString("N2") ج.م / ساعة</strong></span>
+                }
+                else
+                {
+                    <span>نسبة أرباحك: <strong>@ViewBag.PayRate.ToString("0.0")%</strong> من إيرادات الدورة</span>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-white py-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-receipt ms-2"></i>المدفوعات الأخيرة</h5>
+    </div>
+    <div class="card-body p-0">
+        @{
+            var payments = ViewBag.Payments as List<LMS.Models.Entities.Payment> ?? new();
+        }
+        @if (payments.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>الدورة</th>
+                            <th>المبلغ</th>
+                            <th>طريقة الدفع</th>
+                            <th>التاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < payments.Count; i++)
+                        {
+                            var p = payments[i];
+                            <tr>
+                                <td>@(i + 1)</td>
+                                <td>@p.Enrollment?.Course?.Title</td>
+                                <td class="fw-bold">@p.NetAmount.ToString("N2") ج.م</td>
+                                <td>@p.Gateway.ToString()</td>
+                                <td class="small">@p.PaidAt?.ToString("yyyy-MM-dd")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-receipt fs-1 d-block mb-3"></i>
+                <h5>لا توجد مدفوعات</h5>
+                <p>لم يتم تسجيل أي مدفوعات بعد</p>
+            </div>
+        }
+    </div>
+</div>

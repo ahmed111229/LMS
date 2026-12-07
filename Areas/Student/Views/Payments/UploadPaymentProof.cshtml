@@ -1,0 +1,105 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "رفع إثبات الدفع";
+    var enrollment = ViewBag.Enrollment as Enrollment;
+    var existingPayment = ViewBag.ExistingPayment as Payment;
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 fw-bold mb-0"><i class="bi bi-upload ms-2"></i>رفع إثبات الدفع</h1>
+</div>
+
+@if (existingPayment != null)
+{
+    <div class="alert alert-info mb-4">
+        <i class="bi bi-info-circle me-2"></i>
+        لديك دفعة سابقة بحالة <strong>@(existingPayment.Status switch {
+            PaymentStatus.Pending => "قيد المراجعة",
+            PaymentStatus.Processing => "قيد المعالجة",
+            PaymentStatus.Completed => "مكتملة",
+            PaymentStatus.Failed => "فاشلة",
+            _ => existingPayment.Status.ToString()
+        })</strong>.
+        @if (existingPayment.Status == PaymentStatus.Pending || existingPayment.Status == PaymentStatus.Processing)
+        {
+            <span class="text-muted ms-2">يرجى الانتظار حتى تتم مراجعتها.</span>
+        }
+        else if (existingPayment.Status == PaymentStatus.Failed)
+        {
+            <span class="text-muted ms-2">يمكنك رفع إثبات جديد.</span>
+        }
+    </div>
+}
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-white py-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-book ms-2"></i>@enrollment?.Course?.Title</h5>
+    </div>
+    <div class="card-body">
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <small class="text-muted d-block">المبلغ المطلوب</small>
+                <h4 class="fw-bold text-primary mb-0">@enrollment?.TotalAmount.ToString("N2") ج.م</h4>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted d-block">طريقة الدفع</small>
+                <span class="badge bg-info fs-6">تحويل بنكي / محفظة إلكترونية</span>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(enrollment?.Course?.Instructor?.User?.FullName))
+        {
+            <div class="alert alert-light mb-4">
+                <small class="text-muted">
+                    <i class="bi bi-person-workspace me-1"></i> المدرب: <strong>@enrollment.Course.Instructor.User.FullName</strong>
+                </small>
+            </div>
+        }
+
+        <form method="post" asp-action="UploadPaymentProof" asp-route-enrollmentId="@enrollment?.Id" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">بوابة الدفع المستخدمة <span class="text-danger">*</span></label>
+                <select name="gateway" class="form-select" required>
+                    <option value="">اختر بوابة الدفع</option>
+                    <option value="2">Instapay (انستاباي)</option>
+                    <option value="3">Vodafone Cash (فودافون كاش)</option>
+                    <option value="4">Fawry (فوري)</option>
+                    <option value="5">Paymob (باي موب)</option>
+                    <option value="6">Stripe (سترايب)</option>
+                    <option value="7">PayPal (باي بال)</option>
+                    <option value="8">أخرى (تحويل بنكي مباشر، إلخ)</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">صورة إيصال الدفع <span class="text-danger">*</span></label>
+                <input type="file" name="receipt" class="form-control" accept=".jpg,.jpeg,.png,.pdf" required />
+                <div class="form-text">
+                    الصيغ المسموحة: JPG, PNG, PDF. الحد الأقصى: 10 ميجابايت.
+                    <br>تأكد من وضوح رقم العملية، المبلغ، والتاريخ في الإيصال.
+                </div>
+            </div>
+
+            <div class="alert alert-warning py-2 mb-4">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                <strong>ملاحظات هامة:</strong>
+                <ul class="mb-0 small mt-2">
+                    <li>يجب أن يظهر في الإيصال: <strong>رقم العملية، المبلغ، التاريخ، واسم المستلم</strong></li>
+                    <li>سيتم مراجعة الدفع من قبل الإدارة خلال <strong>24 ساعة</strong></li>
+                    <li>عند الموافقة، سيتم تفعيل الدورة تلقائياً وستصلك رسالة تأكيد</li>
+                    <li>في حالة الرفض، سيتم إخطارك بالسبب ويمكنك إعادة المحاولة</li>
+                </ul>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary rounded-pill px-4">
+                    <i class="bi bi-check-lg ms-1"></i> تأكيد رفع الإيصال
+                </button>
+                <a asp-action="MyCourses" asp-controller="Dashboard" asp-area="Student" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="bi bi-x-lg ms-1"></i> إلغاء
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

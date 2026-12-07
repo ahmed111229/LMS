@@ -1,0 +1,342 @@
+@using LMS.Models.Entities
+@model Course
+@{
+    ViewData["Title"] = $"إدارة المحتوى - {Model.Title}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-collection ms-2"></i>إدارة المحتوى</h4>
+        <p class="text-muted mb-0 small">@Model.Title - @(Model.Modules?.Sum(m => m.Lessons?.Count ?? 0) ?? 0) درس</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-info rounded-3">
+            <i class="bi bi-eye ms-1"></i>عرض الدورة
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-3">
+            <i class="bi bi-arrow-right ms-1"></i>العودة
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0"><i class="bi bi-collection ms-2"></i>الوحدات التعليمية</h5>
+            <button type="button" class="btn btn-primary rounded-3" data-bs-toggle="modal" data-bs-target="#addModuleModal">
+                <i class="bi bi-plus-lg ms-1"></i>إضافة وحدة
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="accordion" id="modulesAccordion">
+    @if (Model.Modules != null && Model.Modules.Any())
+    {
+        int moduleIndex = 0;
+        foreach (var module in Model.Modules.OrderBy(m => m.Order))
+        {
+            <div class="accordion-item border-0 mb-3 shadow-sm rounded-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button @(moduleIndex > 0 ? "collapsed" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#module@(module.Id)">
+                        <div class="d-flex justify-content-between align-items-center w-100 ms-3">
+                            <span class="fw-semibold">
+                                <span class="badge bg-primary ms-2">@module.Order</span>
+                                @module.Title
+                            </span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-light text-dark">@(module.Lessons?.Count ?? 0) دروس</span>
+                                <span class="badge bg-light text-dark">@(module.EstimatedDurationMinutes > 0 ? $"{module.EstimatedDurationMinutes} د" : "—")</span>
+                            </div>
+                        </div>
+                    </button>
+                </h2>
+                <div id="module@(module.Id)" class="accordion-collapse collapse @(moduleIndex == 0 ? "show" : "")" data-bs-parent="#modulesAccordion">
+                    <div class="accordion-body p-0">
+                        <div class="list-group list-group-flush">
+                            @if (module.Lessons != null && module.Lessons.Any())
+                            {
+                                foreach (var lesson in module.Lessons.OrderBy(l => l.Order))
+                                {
+                                    <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="badge bg-secondary rounded-pill">@lesson.Order</span>
+                                            <i class="bi bi-@(lesson.Type switch {
+                                                LessonType.Video => "play-circle text-danger",
+                                                LessonType.Text => "file-text text-primary",
+                                                LessonType.Audio => "volume-up text-success",
+                                                LessonType.Document => "file-earmark-text text-warning",
+                                                LessonType.Quiz => "question-circle text-info",
+                                                LessonType.Assignment => "clipboard text-secondary",
+                                                LessonType.Live => "camera-video text-success",
+                                                _ => "play-circle text-danger"
+                                            }) fs-5"></i>
+                                            <div>
+                                                <h6 class="mb-0">@lesson.Title</h6>
+                                                <small class="text-muted">
+                                                    <span class="badge bg-@(lesson.Type switch {
+                                                        LessonType.Video => "danger",
+                                                        LessonType.Text => "primary",
+                                                        LessonType.Audio => "success",
+                                                        LessonType.Document => "warning text-dark",
+                                                        LessonType.Quiz => "info",
+                                                        LessonType.Assignment => "secondary",
+                                                        LessonType.Live => "success",
+                                                        _ => "secondary"
+                                                    }) rounded-pill small">
+                                                        @(lesson.Type switch {
+                                                            LessonType.Video => "فيديو",
+                                                            LessonType.Text => "نص",
+                                                            LessonType.Audio => "صوت",
+                                                            LessonType.Document => "مستند",
+                                                            LessonType.Quiz => "اختبار",
+                                                            LessonType.Assignment => "واجب",
+                                                            LessonType.Live => "مباشر",
+                                                            _ => "غير معروف"
+                                                        })
+                                                    </span>
+                                                    @if (lesson.EstimatedDurationMinutes > 0)
+                                                    {
+                                                        <span class="mx-2">|</span>
+                                                        <i class="bi bi-clock ms-1"></i>@lesson.EstimatedDurationMinutes <text>دقيقة</text>
+                                                    }
+                                                    @if (lesson.IsFree)
+                                                    {
+                                                        <span class="badge bg-success ms-2">مجاني</span>
+                                                    }
+                                                    @if (!lesson.IsPublished)
+                                                    {
+                                                        <span class="badge bg-secondary ms-1">مسودة</span>
+                                                    }
+                                                </small>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex gap-1">
+                                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" title="تعديل"
+                                                    data-bs-toggle="modal" data-bs-target="#editLessonModal@(lesson.Id)">
+                                                <i class="bi bi-pencil"></i> تعديل
+                                            </button>
+                                            <form asp-action="DeleteLesson" asp-route-id="@lesson.Id" asp-route-courseId="@Model.Id" method="post" class="d-inline"
+                                                  onsubmit="return confirm('هل أنت متأكد من حذف هذا الدرس؟')">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="حذف">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    <!-- Edit Lesson Modal -->
+                                    <div class="modal fade" id="editLessonModal@(lesson.Id)" tabindex="-1">
+                                        <div class="modal-dialog modal-lg">
+                                            <div class="modal-content">
+                                                <form asp-action="EditLesson" method="post">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@lesson.Id" />
+                                                    <input type="hidden" name="moduleId" value="@lesson.ModuleId" />
+                                                    <input type="hidden" name="courseId" value="@Model.Id" />
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">تعديل الدرس</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="row g-3">
+                                                            <div class="col-md-8">
+                                                                <label class="form-label fw-semibold">عنوان الدرس <span class="text-danger">*</span></label>
+                                                                <input type="text" name="title" class="form-control" value="@lesson.Title" required />
+                                                            </div>
+                                                            <div class="col-md-4">
+                                                                <label class="form-label fw-semibold">النوع <span class="text-danger">*</span></label>
+                                                                <select name="type" class="form-select">
+                                                                    <option value="1" selected="@(lesson.Type == LessonType.Video)">فيديو</option>
+                                                                    <option value="2" selected="@(lesson.Type == LessonType.Text)">نص</option>
+                                                                    <option value="3" selected="@(lesson.Type == LessonType.Audio)">صوت</option>
+                                                                    <option value="4" selected="@(lesson.Type == LessonType.Document)">مستند</option>
+                                                                    <option value="5" selected="@(lesson.Type == LessonType.Quiz)">اختبار</option>
+                                                                    <option value="6" selected="@(lesson.Type == LessonType.Assignment)">واجب</option>
+                                                                    <option value="7" selected="@(lesson.Type == LessonType.Live)">مباشر</option>
+                                                                </select>
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                <label class="form-label fw-semibold">رابط الفيديو</label>
+                                                                <input type="text" name="videoUrl" class="form-control" value="@lesson.VideoUrl" placeholder="https://..." />
+                                                            </div>
+                                                            <div class="col-md-3">
+                                                                <label class="form-label fw-semibold">المدة (دقائق)</label>
+                                                                <input type="number" name="estimatedDurationMinutes" class="form-control" value="@lesson.EstimatedDurationMinutes" min="0" />
+                                                            </div>
+                                                            <div class="col-md-3">
+                                                                <label class="form-label fw-semibold">الترتيب</label>
+                                                                <input type="number" name="order" class="form-control" value="@lesson.Order" min="0" />
+                                                            </div>
+                                                            <div class="col-12">
+                                                                <label class="form-label fw-semibold">المحتوى</label>
+                                                                <textarea name="content" class="form-control" rows="4" placeholder="محتوى الدرس...">@lesson.Content</textarea>
+                                                            </div>
+                                                            <div class="col-12">
+                                                                <div class="d-flex gap-4">
+                                                                    <div class="form-check form-switch">
+                                                                        <input type="checkbox" name="isFree" class="form-check-input" value="true" checked="@lesson.IsFree" />
+                                                                        <label class="form-check-label">درس مجاني</label>
+                                                                    </div>
+                                                                    <div class="form-check form-switch">
+                                                                        <input type="checkbox" name="isPublished" class="form-check-input" value="true" checked="@lesson.IsPublished" />
+                                                                        <label class="form-check-label">منشور</label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="submit" class="btn btn-primary px-4">
+                                                            <i class="bi bi-check-lg ms-1"></i>حفظ التغييرات
+                                                        </button>
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            <div class="list-group-item border-0 text-center py-3">
+                                <button type="button" class="btn btn-outline-success rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#addLessonModal@(module.Id)">
+                                    <i class="bi bi-plus-lg ms-1"></i>إضافة درس
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            moduleIndex++;
+        }
+    }
+    else
+    {
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-collection fs-1 d-block mb-3"></i>
+            <h5>لا توجد وحدات تعليمية بعد</h5>
+            <p class="small">قم بإضافة وحدات ودروس للدورة التدريبية</p>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModuleModal">
+                <i class="bi bi-plus-lg ms-1"></i>إضافة وحدة
+            </button>
+        </div>
+    }
+</div>
+
+<!-- Add Module Modal -->
+<div class="modal fade" id="addModuleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="CreateModule" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="courseId" value="@Model.Id" />
+                <div class="modal-header">
+                    <h5 class="modal-title">إضافة وحدة جديدة</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">عنوان الوحدة <span class="text-danger">*</span></label>
+                        <input type="text" name="title" class="form-control" required placeholder="أدخل عنوان الوحدة" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">الوصف</label>
+                        <textarea name="description" class="form-control" rows="3" placeholder="وصف الوحدة..."></textarea>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">الترتيب</label>
+                            <input type="number" name="order" class="form-control" value="0" min="0" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">المدة التقديرية (دقائق)</label>
+                            <input type="number" name="estimatedDurationMinutes" class="form-control" value="0" min="0" />
+                        </div>
+                    </div>
+                    <div class="form-check form-switch mt-3">
+                        <input type="checkbox" name="isFree" class="form-check-input" value="true" />
+                        <label class="form-check-label">وحدة مجانية</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-plus-lg ms-1"></i>إضافة
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add Lesson Modals -->
+@if (Model.Modules != null)
+{
+    foreach (var module in Model.Modules)
+    {
+        <div class="modal fade" id="addLessonModal@(module.Id)" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <form asp-action="CreateLesson" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="moduleId" value="@module.Id" />
+                        <input type="hidden" name="courseId" value="@Model.Id" />
+                        <div class="modal-header">
+                            <h5 class="modal-title">إضافة درس - @module.Title</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <label class="form-label fw-semibold">عنوان الدرس <span class="text-danger">*</span></label>
+                                    <input type="text" name="title" class="form-control" required placeholder="أدخل عنوان الدرس" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">النوع <span class="text-danger">*</span></label>
+                                    <select name="type" class="form-select">
+                                        <option value="1">فيديو</option>
+                                        <option value="2">نص</option>
+                                        <option value="3">صوت</option>
+                                        <option value="4">مستند</option>
+                                        <option value="5">اختبار</option>
+                                        <option value="6">واجب</option>
+                                        <option value="7">مباشر</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">رابط الفيديو</label>
+                                    <input type="text" name="videoUrl" class="form-control" placeholder="https://www.youtube.com/..." />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">المدة (دقائق)</label>
+                                    <input type="number" name="estimatedDurationMinutes" class="form-control" value="0" min="0" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">الترتيب</label>
+                                    <input type="number" name="order" class="form-control" value="0" min="0" />
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">المحتوى</label>
+                                    <textarea name="content" class="form-control" rows="4" placeholder="محتوى الدرس النصي..."></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check form-switch">
+                                        <input type="checkbox" name="isFree" class="form-check-input" value="true" />
+                                        <label class="form-check-label">درس مجاني (يمكن مشاهدته بدون تسجيل)</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-plus-lg ms-1"></i>إضافة
+                            </button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+}

@@ -1,0 +1,51 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "إضافة طالب";
+    var course = ViewBag.Course as Course;
+    var availableStudents = ViewBag.AvailableStudents as List<StudentProfile> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-person-plus ms-2"></i>@ViewBag.PageTitle</h4>
+        <p class="text-muted small mb-0">@course?.Title</p>
+    </div>
+    <a asp-action="Index" asp-route-courseId="@course?.Id" class="btn btn-outline-secondary rounded-3">
+        <i class="bi bi-arrow-right ms-1"></i>عودة
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body">
+        @if (availableStudents.Any())
+        {
+            <form method="post" asp-action="AddStudent">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="courseId" value="@course?.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">اختر طالباً</label>
+                    <select name="studentId" class="form-select" required>
+                        <option value="">-- اختر طالباً --</option>
+                        @foreach (var s in availableStudents)
+                        {
+                            <option value="@s.UserId">@s.User?.FullName (@s.User?.Email)</option>
+                        }
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary rounded-3">
+                    <i class="bi bi-plus-lg ms-1"></i>إضافة الطالب
+                </button>
+            </form>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-people fs-1 d-block mb-3"></i>
+                <h5>لا يوجد طلاب متاحون</h5>
+                <p>جميع الطلاب مسجلون بالفعل في هذه الدورة</p>
+            </div>
+        }
+    </div>
+</div>

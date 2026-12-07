@@ -1,0 +1,217 @@
+@{
+    ViewData["Title"] = ViewBag.PageTitle;
+    var sessions = ViewBag.Sessions as List<LiveSession> ?? new();
+    var summary = ViewBag.Summary as dynamic;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-clipboard-data ms-2"></i>سجل الحضور</h4>
+        <p class="text-muted mb-0 small">سجل حضور الجلسات المباشرة</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm rounded-3 bg-success text-white">
+            <div class="card-body text-center py-3">
+                <h3 class="fw-bold mb-0">@(summary?.Present ?? 0)</h3>
+                <small>حاضر</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm rounded-3 bg-warning text-white">
+            <div class="card-body text-center py-3">
+                <h3 class="fw-bold mb-0">@(summary?.Late ?? 0)</h3>
+                <small>متأخر</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm rounded-3 bg-danger text-white">
+            <div class="card-body text-center py-3">
+                <h3 class="fw-bold mb-0">@(summary?.Absent ?? 0)</h3>
+                <small>غائب</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm rounded-3 bg-info text-white">
+            <div class="card-body text-center py-3">
+                <h3 class="fw-bold mb-0">@(summary?.Excused ?? 0)</h3>
+                <small>معذور</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!sessions.Any())
+{
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-calendar-x fs-1 d-block mb-3"></i>
+        <h5>لا توجد جلسات حضور</h5>
+        <p>لم يتم تسجيل أي جلسات مباشرة لك بعد</p>
+    </div>
+    return;
+}
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0"><i class="bi bi-camera-video ms-1"></i>الجلسات المباشرة</h5>
+        <select class="form-select form-select-sm w-auto" id="courseFilter" onchange="filterCourses()">
+            <option value="">جميع الكورسات</option>
+            @foreach (var courseGroup in sessions.GroupBy(s => s.Course?.Title))
+            {
+                <option value="@courseGroup.Key">@courseGroup.Key</option>
+            }
+        </select>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>الدورة</th>
+                        <th>الجلسة</th>
+                        <th>التاريخ</th>
+                        <th>الوقت</th>
+                        <th>الحالة</th>
+                        <th>وقت الحضور</th>
+                        <th>تفاصيل</th>
+                    </tr>
+                </thead>
+                <tbody id="sessionsTableBody">
+                    @foreach (var session in sessions.OrderByDescending(s => s.ScheduledStartTime))
+                    {
+                        var attendance = session.Attendances?.FirstOrDefault();
+                        <tr class="session-row" data-course="@session.Course?.Title">
+                            <td class="fw-semibold">@session.Course?.Title</td>
+                            <td>@session.Title</td>
+                            <td>@session.ScheduledStartTime.ToString("dd MMMM yyyy")</td>
+                            <td>@session.ScheduledStartTime.ToString("hh:mm tt") - @session.ScheduledEndTime.ToString("hh:mm tt")</td>
+                            <td>
+                                @if (attendance != null)
+                                {
+                                    <span class="badge bg-@(attendance.Status switch {
+                                        AttendanceStatus.Present => "success",
+                                        AttendanceStatus.Late => "warning",
+                                        AttendanceStatus.Excused => "info",
+                                        _ => "danger"
+                                    }) rounded-pill">
+                                        @(attendance.Status switch {
+                                            AttendanceStatus.Present => "حاضر",
+                                            AttendanceStatus.Late => "متأخر",
+                                            AttendanceStatus.Absent => "غائب",
+                                            AttendanceStatus.Excused => "معذور",
+                                            _ => "لم يسجل"
+                                        })
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary rounded-pill">لم يسجل</span>
+                                }
+                            </td>
+                            <td>@(attendance?.CheckInTime?.ToString("hh:mm tt") ?? "-")</td>
+                            <td>
+                                @if (attendance?.Notes != null)
+                                {
+                                    <i class="bi bi-info-circle text-info" title="@attendance.Notes"></i>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-2">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="bi bi-bar-chart ms-1"></i>نسبة الحضور الإجمالية</h6>
+                @{
+                    var totalSessions = sessions.Count;
+                    var presentCount = summary?.Present ?? 0;
+                    var lateCount = summary?.Late ?? 0;
+                    var attended = presentCount + lateCount;
+                    var attendancePercent = totalSessions > 0 ? (attended * 100 / totalSessions) : 0;
+                }
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">نسبة الحضور</span>
+                    <span class="fw-bold">@attendancePercent%</span>
+                </div>
+                <div class="progress" style="height:10px">
+                    <div class="progress-bar bg-success" role="progressbar" style="width:@attendancePercent%"></div>
+                </div>
+                <div class="row g-2 mt-3">
+                    <div class="col-4 text-center">
+                        <div class="bg-success bg-opacity-10 rounded-3 p-2">
+                            <div class="fw-bold text-success fs-5">@presentCount</div>
+                            <small class="text-muted">حاضر</small>
+                        </div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div class="bg-warning bg-opacity-10 rounded-3 p-2">
+                            <div class="fw-bold text-warning fs-5">@lateCount</div>
+                            <small class="text-muted">متأخر</small>
+                        </div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div class="bg-danger bg-opacity-10 rounded-3 p-2">
+                            <div class="fw-bold text-danger fs-5">@(totalSessions - attended)</div>
+                            <small class="text-muted">غائب</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="bi bi-calendar3 ms-1"></i>تقويم الحضور</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var session in sessions.OrderByDescending(s => s.ScheduledStartTime))
+                    {
+                        var att = session.Attendances?.FirstOrDefault();
+                        var statusColor = att?.Status switch {
+                            AttendanceStatus.Present => "bg-success",
+                            AttendanceStatus.Late => "bg-warning",
+                            AttendanceStatus.Excused => "bg-info",
+                            _ => "bg-danger"
+                        };
+                        <div class="text-center">
+                            <div class="@statusColor rounded-3 p-2 text-white" style="width:60px">
+                                <small class="d-block">@session.ScheduledStartTime.ToString("MMM")</small>
+                                <strong>@session.ScheduledStartTime.ToString("dd")</strong>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterCourses() {
+            var course = document.getElementById('courseFilter').value;
+            document.querySelectorAll('.session-row').forEach(function(row) {
+                if (!course || row.getAttribute('data-course') === course) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+    </script>
+}

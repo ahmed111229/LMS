@@ -1,0 +1,146 @@
+@{
+    ViewData["Title"] = ViewBag.PageTitle;
+    var courses = ViewBag.Courses as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+    var search = ViewBag.Search as string;
+    var statusFilter = ViewBag.StatusFilter as string;
+    var currentPage = ViewBag.CurrentPage as int? ?? 1;
+    var totalPages = ViewBag.TotalPages as int? ?? 1;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-book ms-2"></i>دوراتي</h4>
+        <p class="text-muted mb-0 small">إدارة جميع الكورسات الخاصة بك</p>
+    </div>
+    <a asp-area="Instructor" asp-controller="Courses" asp-action="Create" class="btn btn-primary rounded-3">
+        <i class="bi bi-plus-lg ms-1"></i>إنشاء دورة جديدة
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" value="@search" class="form-control" placeholder="بحث عن دورة..." />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="">جميع الحالات</option>
+                    <option value="Draft" selected="@(statusFilter == "Draft")">مسودة</option>
+                    <option value="PendingReview" selected="@(statusFilter == "PendingReview")">قيد المراجعة</option>
+                    <option value="Published" selected="@(statusFilter == "Published")">منشور</option>
+                    <option value="Archived" selected="@(statusFilter == "Archived")">مؤرشف</option>
+                    <option value="Rejected" selected="@(statusFilter == "Rejected")">مرفوض</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel ms-1"></i>تصفية</button>
+            </div>
+            <div class="col-md-2">
+                <a asp-action="MyCourses" class="btn btn-outline-secondary w-100">إعادة تعيين</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!courses.Any())
+{
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-book fs-1 d-block mb-3"></i>
+        <h5>لا توجد دورات</h5>
+        <p>لم تقم بإنشاء أي دورات بعد</p>
+        <a asp-area="Instructor" asp-controller="Courses" asp-action="Create" class="btn btn-primary">إنشاء أول دورة</a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var course in courses)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm rounded-3 h-100">
+                    <div class="position-relative">
+                        <img src="@(course.ThumbnailUrl ?? "/images/default-course.png")" class="card-img-top rounded-top-3" alt="@course.Title" style="height:180px;object-fit:cover" onerror="this.src='/images/default-course.png'" />
+                        <span class="position-absolute top-0 start-0 m-2 badge bg-@(course.Status switch { "Draft" => "secondary", "Published" => "success", "PendingReview" => "warning", "Archived" => "dark", "Rejected" => "danger", _ => "secondary" }) rounded-pill">
+                            @(course.Status switch { "Draft" => "مسودة", "Published" => "منشور", "PendingReview" => "قيد المراجعة", "Archived" => "مؤرشف", "Rejected" => "مرفوض", _ => "غير معروف" })
+                        </span>
+                        @if (course.IsFeatured)
+                        {
+                            <span class="position-absolute top-0 end-0 m-2 badge bg-danger rounded-pill">
+                                <i class="bi bi-star-fill"></i> مميز
+                            </span>
+                        }
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title fw-bold mb-0 text-truncate">@course.Title</h5>
+                        </div>
+                        <p class="small text-muted mb-2">
+                            <i class="bi bi-tag ms-1"></i>@course.CategoryName
+                            <span class="mx-2">|</span>
+                            <i class="bi bi-bar-chart ms-1"></i>@(course.Level switch { 1 => "مبتدئ", 2 => "متوسط", 3 => "متقدم", 4 => "خبير", _ => "" })
+                        </p>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="fw-bold text-primary">
+                                @(course.DiscountPrice.HasValue && course.DiscountPrice > 0 ? $"{course.DiscountPrice:N2} ج.م" : $"{course.Price:N2} ج.م")
+                            </span>
+                            <span class="text-muted small"><i class="bi bi-people ms-1"></i>@course.ActiveStudents طالب</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="text-warning small">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="bi bi-star@(i <= Math.Round(course.AverageRating) ? "-fill" : "")"></i>
+                                }
+                            </div>
+                            <span class="text-muted small ms-2">@course.AverageRating.ToString("0.0")</span>
+                            <span class="text-muted small ms-2">(@course.ReviewsCount)</span>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted mb-3">
+                            <span><i class="bi bi-collection ms-1"></i>@course.ModulesCount وحدات</span>
+                            <span><i class="bi bi-play-circle ms-1"></i>@course.LessonsCount درس</span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a asp-area="Instructor" asp-controller="Courses" asp-action="Edit" asp-route-id="@course.Id" class="btn btn-outline-primary btn-sm flex-fill">
+                                <i class="bi bi-pencil"></i> تعديل
+                            </a>
+                            <a asp-area="Instructor" asp-controller="Courses" asp-action="Details" asp-route-id="@course.Id" class="btn btn-outline-info btn-sm flex-fill">
+                                <i class="bi bi-gear"></i> إدارة
+                            </a>
+                            <a asp-area="Instructor" asp-controller="Courses" asp-action="Modules" asp-route-courseId="@course.Id" class="btn btn-outline-success btn-sm flex-fill">
+                                <i class="bi bi-eye"></i> المحتوى
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (totalPages > 1)
+    {
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                    <a class="page-link" asp-route-page="@(currentPage - 1)" asp-route-search="@search" asp-route-status="@statusFilter">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link" asp-route-page="@i" asp-route-search="@search" asp-route-status="@statusFilter">@i</a>
+                    </li>
+                }
+                <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                    <a class="page-link" asp-route-page="@(currentPage + 1)" asp-route-search="@search" asp-route-status="@statusFilter">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    }
+}

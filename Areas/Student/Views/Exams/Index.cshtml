@@ -1,0 +1,166 @@
+@{
+    ViewData["Title"] = ViewBag.PageTitle;
+    var availableExams = ViewBag.AvailableExams as List<Exam> ?? new();
+    var upcomingExams = ViewBag.UpcomingExams as List<Exam> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-pencil-square ms-2"></i>اختباراتي</h4>
+        <p class="text-muted mb-0 small">الاختبارات المتاحة لك</p>
+    </div>
+</div>
+
+<ul class="nav nav-tabs mb-4" id="examTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="available-tab" data-bs-toggle="tab" data-bs-target="#available" type="button" role="tab">
+            <i class="bi bi-check-circle ms-1"></i>المتاحة الآن
+            <span class="badge bg-success ms-1 rounded-pill">@availableExams.Count</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab">
+            <i class="bi bi-clock ms-1"></i>القادمة
+            <span class="badge bg-warning ms-1 rounded-pill">@upcomingExams.Count</span>
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="available" role="tabpanel">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body p-0">
+                @if (availableExams.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>الدورة</th>
+                                    <th>الاختبار</th>
+                                    <th>النوع</th>
+                                    <th>المدة</th>
+                                    <th>عدد المحاولات</th>
+                                    <th>درجتك</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var exam in availableExams)
+                                {
+                                    var lastAttempt = exam.Attempts?.OrderByDescending(a => a.CreatedAt).FirstOrDefault();
+                                    var completedAttempts = exam.Attempts?.Count(a => a.Status != ExamAttemptStatus.InProgress) ?? 0;
+                                    var canTake = completedAttempts < exam.MaxAttempts;
+                                    <tr>
+                                        <td class="fw-semibold">@exam.Course?.Title</td>
+                                        <td>@exam.Title</td>
+                                        <td><span class="badge bg-info rounded-pill">@(exam.Type switch { ExamType.Quiz => "اختبار قصير", ExamType.Midterm => "منتصف الفصل", ExamType.Final => "نهائي", ExamType.Assignment => "واجب", ExamType.Practice => "تدريب", ExamType.Certification => "شهادة", _ => "" })</span></td>
+                                        <td>@exam.DurationMinutes دقيقة</td>
+                                        <td>@completedAttempts / @exam.MaxAttempts</td>
+                                        <td>
+                                            @if (lastAttempt != null)
+                                            {
+                                                <span class="badge bg-@(lastAttempt.IsPassed ? "success" : "danger") rounded-pill">
+                                                    @lastAttempt.Percentage.ToString("0.0")%
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (lastAttempt != null && lastAttempt.Status == ExamAttemptStatus.InProgress)
+                                            {
+                                                <span class="badge bg-warning rounded-pill">قيد التنفيذ</span>
+                                            }
+                                            else if (canTake)
+                                            {
+                                                <span class="badge bg-success rounded-pill">متاح</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary rounded-pill">مستنفذ</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="d-flex gap-1">
+                                                @if (canTake)
+                                                {
+                                                    <a asp-action="TakeExam" asp-route-id="@exam.Id" class="btn btn-sm btn-primary">
+                                                        <i class="bi bi-play-circle ms-1"></i>بدء الاختبار
+                                                    </a>
+                                                }
+                                                @if (lastAttempt != null && lastAttempt.Status == ExamAttemptStatus.Graded)
+                                                {
+                                                    <a asp-action="Results" asp-route-id="@lastAttempt.Id" class="btn btn-sm btn-outline-info">
+                                                        <i class="bi bi-eye"></i>
+                                                    </a>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-pencil-square fs-1 d-block mb-3"></i>
+                        <h5>لا توجد اختبارات متاحة حالياً</h5>
+                        <p>لا توجد اختبارات متاحة لك في الوقت الحالي</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="upcoming" role="tabpanel">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body p-0">
+                @if (upcomingExams.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>الدورة</th>
+                                    <th>الاختبار</th>
+                                    <th>النوع</th>
+                                    <th>المدة</th>
+                                    <th>يبدأ في</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var exam in upcomingExams)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@exam.Course?.Title</td>
+                                        <td>@exam.Title</td>
+                                        <td><span class="badge bg-info rounded-pill">@(exam.Type switch { ExamType.Quiz => "اختبار قصير", ExamType.Midterm => "منتصف الفصل", ExamType.Final => "نهائي", ExamType.Assignment => "واجب", ExamType.Practice => "تدريب", ExamType.Certification => "شهادة", _ => "" })</span></td>
+                                        <td>@exam.DurationMinutes دقيقة</td>
+                                        <td>
+                                            <span class="fw-semibold text-warning">
+                                                <i class="bi bi-clock ms-1"></i>@exam.AvailableFrom?.ToString("dd MMMM yyyy - hh:mm tt")
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-clock fs-1 d-block mb-3"></i>
+                        <h5>لا توجد اختبارات قادمة</h5>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

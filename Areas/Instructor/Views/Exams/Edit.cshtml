@@ -1,0 +1,134 @@
+@model Exam
+@{
+    ViewData["Title"] = "تعديل الاختبار";
+    var course = ViewBag.Course as Course;
+    var examTypes = ViewBag.ExamTypes as SelectList;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-pencil-square ms-2"></i>تعديل الاختبار</h4>
+    <a asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn btn-outline-secondary rounded-3">
+        <i class="bi bi-arrow-right ms-1"></i>العودة
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="CourseId" />
+            <input type="hidden" asp-for="ModuleId" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <h5 class="fw-bold mb-3"><i class="bi bi-info-circle ms-2"></i>معلومات الاختبار</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-md-8">
+                    <label asp-for="Title" class="form-label fw-semibold">عنوان الاختبار <span class="text-danger">*</span></label>
+                    <input asp-for="Title" class="form-control" placeholder="أدخل عنوان الاختبار" />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Type" class="form-label fw-semibold">النوع</label>
+                    <select asp-for="Type" asp-items="examTypes" class="form-select"></select>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label fw-semibold">الوصف</label>
+                    <textarea asp-for="Description" class="form-control" rows="3" placeholder="وصف الاختبار وتعليماته..."></textarea>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="DurationMinutes" class="form-label fw-semibold">المدة (بالدقائق) <span class="text-danger">*</span></label>
+                    <input asp-for="DurationMinutes" class="form-control" type="number" min="1" />
+                    <span asp-validation-for="DurationMinutes" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="PassingScore" class="form-label fw-semibold">درجة النجاح (%)</label>
+                    <div class="input-group">
+                        <input asp-for="PassingScore" class="form-control" type="number" min="0" max="100" />
+                        <span class="input-group-text">%</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="MaxAttempts" class="form-label fw-semibold">الحد الأقصى للمحاولات</label>
+                    <input asp-for="MaxAttempts" class="form-control" type="number" min="1" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="TotalMarks" class="form-label fw-semibold">مجموع الدرجات</label>
+                    <input asp-for="TotalMarks" class="form-control-plaintext" type="number" readonly />
+                    <small class="text-muted">يُحسب تلقائياً من الأسئلة</small>
+                </div>
+            </div>
+
+            <h5 class="fw-bold mb-3"><i class="bi bi-gear ms-2"></i>الإعدادات</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="form-check form-switch">
+                        <input asp-for="ShuffleQuestions" class="form-check-input" />
+                        <label asp-for="ShuffleQuestions" class="form-check-label fw-semibold">خلط الأسئلة</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check form-switch">
+                        <input asp-for="ShuffleOptions" class="form-check-input" />
+                        <label asp-for="ShuffleOptions" class="form-check-label fw-semibold">خلط الخيارات</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check form-switch">
+                        <input asp-for="ShowResultsImmediately" class="form-check-input" />
+                        <label asp-for="ShowResultsImmediately" class="form-check-label fw-semibold">عرض النتيجة فوراً</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check form-switch">
+                        <input asp-for="ShowCorrectAnswers" class="form-check-input" />
+                        <label asp-for="ShowCorrectAnswers" class="form-check-label fw-semibold">عرض الإجابات الصحيحة</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check form-switch">
+                        <input asp-for="IsPublished" class="form-check-input" />
+                        <label asp-for="IsPublished" class="form-check-label fw-semibold">منشور</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check form-switch">
+                        <input asp-for="RequireProctoring" class="form-check-input" />
+                        <label asp-for="RequireProctoring" class="form-check-label fw-semibold">مراقبة الاختبار</label>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="fw-bold mb-3"><i class="bi bi-calendar ms-2"></i>التوفر</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label asp-for="AvailableFrom" class="form-label fw-semibold">متاح من</label>
+                    <input asp-for="AvailableFrom" class="form-control" type="datetime-local" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="AvailableUntil" class="form-label fw-semibold">متاح حتى</label>
+                    <input asp-for="AvailableUntil" class="form-control" type="datetime-local" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Instructions" class="form-label fw-semibold">تعليمات إضافية</label>
+                    <textarea asp-for="Instructions" class="form-control" rows="3" placeholder="تعليمات للطلاب..."></textarea>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-lg ms-1"></i>حفظ التغييرات
+                </button>
+                <a asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn btn-outline-secondary px-4">
+                    <i class="bi bi-x-lg ms-1"></i>إلغاء
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

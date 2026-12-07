@@ -1,0 +1,136 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = ViewBag.PageTitle;
+    var session = ViewBag.Session as LiveSession;
+    var courses = ViewBag.Courses as List<Course>;
+    var enrolledStudents = ViewBag.EnrolledStudents as List<ApplicationUser> ?? new();
+    var attendanceDict = ViewBag.AttendanceDict as Dictionary<int, Attendance> ?? new();
+}
+
+@if (session == null && courses != null)
+{
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0"><i class="bi bi-clipboard-data ms-2"></i>اختيار جلسة الحضور</h4>
+    </div>
+
+    @if (courses.Any(c => c.LiveSessions.Any()))
+    {
+        @foreach (var c in courses.Where(c => c.LiveSessions.Any()))
+        {
+            <div class="card border-0 shadow-sm rounded-3 mb-3">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">@c.Title</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    @foreach (var s in c.LiveSessions.OrderByDescending(ls => ls.ScheduledStartTime))
+                    {
+                        <a asp-action="Index" asp-route-liveSessionId="@s.Id" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="bi bi-camera-video ms-2"></i>
+                                <span class="fw-medium">@s.Title</span>
+                                <br /><small class="text-muted">@s.ScheduledStartTime.ToString("dd MMMM yyyy - hh:mm tt")</small>
+                            </div>
+                            <span class="badge bg-@(s.Status switch { LiveSessionStatus.Scheduled => "primary", LiveSessionStatus.Live => "success", LiveSessionStatus.Completed => "secondary", LiveSessionStatus.Cancelled => "danger", _ => "secondary" }) rounded-pill">
+                                @(s.Status switch { LiveSessionStatus.Scheduled => "مجدولة", LiveSessionStatus.Live => "مباشرة الآن", LiveSessionStatus.Completed => "منتهية", LiveSessionStatus.Cancelled => "ملغاة", _ => "" })
+                            </span>
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-camera-video fs-1 d-block mb-3"></i>
+            <h5>لا توجد جلسات</h5>
+            <p>لم يتم إنشاء جلسات بعد</p>
+        </div>
+    }
+    return;
+}
+
+@if (session == null)
+{
+    <div class="alert alert-danger">الجلسة غير موجودة</div>
+    return;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-clipboard-data ms-2"></i>تسجيل الحضور</h4>
+        <p class="text-muted mb-0 small">@session.Title - @session.Course?.Title</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary rounded-3">
+        <i class="bi bi-arrow-right ms-1"></i>تغيير الجلسة
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-0">
+        @if (enrolledStudents.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>الطالب</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < enrolledStudents.Count; i++)
+                        {
+                            var student = enrolledStudents[i];
+                            var attendance = attendanceDict.ContainsKey(student.Id) ? attendanceDict[student.Id] : null;
+                            <tr>
+                                <td>@(i + 1)</td>
+                                <td class="fw-semibold">@student.FullName</td>
+                                <td>
+                                    <span class="badge bg-@(attendance?.Status switch {
+                                        AttendanceStatus.Present => "success",
+                                        AttendanceStatus.Late => "warning",
+                                        AttendanceStatus.Absent => "danger",
+                                        AttendanceStatus.Excused => "info",
+                                        _ => "secondary"
+                                    }) rounded-pill">
+                                        @(attendance?.Status switch {
+                                            AttendanceStatus.Present => "حاضر",
+                                            AttendanceStatus.Late => "متأخر",
+                                            AttendanceStatus.Absent => "غائب",
+                                            AttendanceStatus.Excused => "معذور",
+                                            _ => "لم يسجل"
+                                        })
+                                    </span>
+                                </td>
+                                <td>
+                                    <form asp-action="MarkAttendance" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="liveSessionId" value="@session.Id" />
+                                        <input type="hidden" name="studentId" value="@student.Id" />
+                                        <select name="status" class="form-select form-select-sm d-inline w-auto" onchange="this.form.submit()">
+                                            <option value="">تحديث</option>
+                                            <option value="2">حاضر</option>
+                                            <option value="3">متأخر</option>
+                                            <option value="1">غائب</option>
+                                            <option value="5">معذور</option>
+                                        </select>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-people fs-1 d-block mb-3"></i>
+                <h5>لا يوجد طلاب مسجلون</h5>
+            </div>
+        }
+    </div>
+</div>

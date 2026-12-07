@@ -1,0 +1,131 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "الطلاب المسجلين";
+    var enrollments = ViewBag.Enrollments as List<Enrollment> ?? new();
+    var courses = ViewBag.Courses as List<Course> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="bi bi-people ms-2"></i>الطلاب المسجلين</h1>
+    <div>
+        <span class="badge bg-info fs-6 me-2">@ViewBag.TotalStudents إجمالي</span>
+        <span class="badge bg-success fs-6">@ViewBag.ActiveStudents نشط</span>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small">الدورة</label>
+                <select name="courseId" class="form-select">
+                    <option value="">كل الدورات</option>
+                    @foreach (var c in courses)
+                    {
+                        <option value="@c.Id" selected="@(ViewBag.CourseId == c.Id)">@c.Title</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small">بحث</label>
+                <input type="text" name="search" class="form-control" placeholder="اسم الطالب أو البريد..." value="@ViewBag.Search">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> تصفية</button>
+            </div>
+            <div class="col-md-2">
+                <a asp-action="Index" class="btn btn-outline-secondary w-100"><i class="bi bi-x-circle"></i> إعادة</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>الطالب</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>الدورة</th>
+                        <th>الحالة</th>
+                        <th>التقدم</th>
+                        <th>تاريخ التسجيل</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (enrollments.Count > 0)
+                    {
+                        int i = (ViewBag.CurrentPage - 1) * 20 + 1;
+                        foreach (var e in enrollments)
+                        {
+                            <tr>
+                                <td>@(i++)</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                            <span class="small fw-bold text-primary">@e.Student.FirstName[0]@e.Student.LastName[0]</span>
+                                        </div>
+                                        <span class="fw-medium">@e.Student.FullName</span>
+                                    </div>
+                                </td>
+                                <td>@e.Student.Email</td>
+                                <td>@e.Course.Title</td>
+                                <td>
+                                    <span class="badge bg-@(e.Status switch {
+                                        EnrollmentStatus.Active => "success",
+                                        EnrollmentStatus.Completed => "info",
+                                        EnrollmentStatus.Pending => "warning",
+                                        _ => "secondary"
+                                    }) rounded-pill">
+                                        @(e.Status switch {
+                                            EnrollmentStatus.Active => "نشط",
+                                            EnrollmentStatus.Completed => "مكتمل",
+                                            EnrollmentStatus.Pending => "معلق",
+                                            _ => ""
+                                        })
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="progress flex-grow-1" style="height:6px">
+                                            <div class="progress-bar bg-success" style="width:@e.ProgressPercentage%"></div>
+                                        </div>
+                                        <small class="text-muted">@e.ProgressPercentage%</small>
+                                    </div>
+                                </td>
+                                <td class="small text-muted">@(e.EnrolledAt?.ToString("yyyy-MM-dd") ?? "—")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="7" class="text-center py-4 text-muted">لا يوجد طلاب مسجلين</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.TotalPages > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-search="@ViewBag.Search" asp-route-courseId="@ViewBag.CourseId">السابق</a>
+            </li>
+            @for (int p = 1; p <= ViewBag.TotalPages; p++)
+            {
+                <li class="page-item @(p == ViewBag.CurrentPage ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-search="@ViewBag.Search" asp-route-courseId="@ViewBag.CourseId">@p</a>
+                </li>
+            }
+            <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-search="@ViewBag.Search" asp-route-courseId="@ViewBag.CourseId">التالي</a>
+            </li>
+        </ul>
+    </nav>
+}

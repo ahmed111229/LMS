@@ -1,0 +1,35 @@
+@inject LMS.Services.ISiteSettingsProvider SiteSettings
+@inject Microsoft.Extensions.Localization.IStringLocalizer<LMS.SharedResource> L
+@{
+    var localization = await SiteSettings.GetLocalizationAsync();
+    var current = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var returnUrl = (Context.Request.Path.Value ?? "/") + Context.Request.QueryString.Value;
+    var languageTitle = L["اللغة"].Value;
+}
+@if (localization.EnableMultiLanguage)
+{
+    <div class="dropdown lang-switcher">
+        <button class="lang-switch dropdown-toggle" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false" title="@languageTitle">
+            <i class="bi bi-globe2"></i>
+            <span>@(current == "ar" ? "العربية" : current == "fr" ? "Français" : "English")</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end language-menu">
+            <li>
+                <a class="dropdown-item @(current == "ar" ? "active" : "")"
+                   asp-area="" asp-controller="Language" asp-action="Set"
+                   asp-route-culture="ar" asp-route-returnUrl="@returnUrl">العربية</a>
+            </li>
+            <li>
+                <a class="dropdown-item @(current == "en" ? "active" : "")"
+                   asp-area="" asp-controller="Language" asp-action="Set"
+                   asp-route-culture="en" asp-route-returnUrl="@returnUrl">English</a>
+            </li>
+            <li>
+                <a class="dropdown-item @(current == "fr" ? "active" : "")"
+                   asp-area="" asp-controller="Language" asp-action="Set"
+                   asp-route-culture="fr" asp-route-returnUrl="@returnUrl">Français</a>
+            </li>
+        </ul>
+    </div>
+}

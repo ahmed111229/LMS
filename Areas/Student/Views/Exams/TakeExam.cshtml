@@ -1,0 +1,244 @@
+@{
+    ViewData["Title"] = ViewBag.PageTitle;
+    var exam = ViewBag.Exam as Exam;
+    var attempt = ViewBag.Attempt as ExamAttempt;
+    var remainingMinutes = ViewBag.RemainingMinutes as int? ?? 0;
+    var questions = exam?.Questions?.OrderBy(q => q.Order).ToList() ?? new();
+}
+
+@if (exam == null || attempt == null)
+{
+    <div class="alert alert-danger">الاختبار غير موجود</div>
+    return;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-pencil-square ms-2"></i>@exam.Title</h4>
+        <p class="text-muted mb-0 small">@exam.Course?.Title</p>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <div class="text-center">
+            <div class="small text-muted">الوقت المتبقي</div>
+            <div id="timer" class="h5 fw-bold text-danger mb-0" data-minutes="@remainingMinutes">@remainingMinutes:00</div>
+        </div>
+        <div class="text-center">
+            <div class="small text-muted">السؤال</div>
+            <div class="h5 fw-bold mb-0"><span id="currentQuestion">1</span> من @questions.Count</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body p-4">
+                <form id="examForm" asp-action="SubmitExam" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="attemptId" value="@attempt.Id" />
+
+                    @for (int i = 0; i < questions.Count; i++)
+                    {
+                        var question = questions[i];
+                        <div class="question-container @(i > 0 ? "d-none" : "")" data-question="@i">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold mb-0">
+                                    <span class="badge bg-primary ms-2">@(i + 1)</span>
+                                    @question.QuestionText
+                                </h5>
+                                <span class="badge bg-secondary rounded-pill">@question.Marks درجة</span>
+                            </div>
+
+                            @if (question.Type == QuestionType.TrueFalse)
+                            {
+                                <div class="d-flex gap-3 mt-3">
+                                    @foreach (var option in question.Options.OrderBy(o => o.Order))
+                                    {
+                                        <div class="form-check">
+                                            <input type="radio" name="answers[@question.Id]" value="@option.Id"
+                                                   class="form-check-input" id="q@(question.Id)_o@(option.Id)" />
+                                            <label class="form-check-label fw-semibold fs-5" for="q@(question.Id)_o@(option.Id)">
+                                                @option.OptionText
+                                            </label>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="mt-3">
+                                    @foreach (var option in question.Options.OrderBy(o => o.Order))
+                                    {
+                                        <div class="form-check mb-2 p-2 rounded-3 border option-card">
+                                            <input type="radio" name="answers[@question.Id]" value="@option.Id"
+                                                   class="form-check-input" id="q@(question.Id)_o@(option.Id)" />
+                                            <label class="form-check-label w-100" for="q@(question.Id)_o@(option.Id)">
+                                                @option.OptionText
+                                            </label>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <button type="button" class="btn btn-outline-secondary" id="prevBtn" onclick="navigateQuestion(-1)" disabled>
+                            <i class="bi bi-chevron-right ms-1"></i>السابق
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" id="nextBtn" onclick="navigateQuestion(1)">
+                            التالي <i class="bi bi-chevron-left ms-1"></i>
+                        </button>
+                    </div>
+
+                    <hr class="my-4" />
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-success btn-lg px-5" onclick="return confirm('هل أنت متأكد من تقديم الاختبار؟')">
+                            <i class="bi bi-check-lg ms-1"></i>تقديم الاختبار
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-list-ol ms-1"></i>قائمة الأسئلة</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    @for (int i = 0; i < questions.Count; i++)
+                    {
+                        <button type="button" class="btn btn-outline-secondary btn-sm question-nav" style="width:40px;height:40px"
+                                data-question="@i" onclick="goToQuestion(@i)">
+                            @(i + 1)
+                        </button>
+                    }
+                </div>
+                <hr />
+                <div class="d-flex align-items-center gap-2 small">
+                    <span class="badge bg-secondary" style="width:20px;height:20px">&nbsp;</span>
+                    <span class="text-muted">لم تتم الإجابة</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 small mt-1">
+                    <span class="badge bg-success" style="width:20px;height:20px">&nbsp;</span>
+                    <span class="text-muted">تمت الإجابة</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-3 mt-3">
+            <div class="card-body">
+                <h6 class="fw-bold mb-2">معلومات الاختبار</h6>
+                <table class="table table-sm table-borderless mb-0">
+                    <tr>
+                        <td class="text-muted">عدد الأسئلة:</td>
+                        <td class="fw-semibold">@questions.Count</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">الدرجة الكلية:</td>
+                        <td class="fw-semibold">@exam.TotalMarks</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">درجة النجاح:</td>
+                        <td class="fw-semibold">@exam.PassingScore%</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">المحاولة:</td>
+                        <td class="fw-semibold">@attempt.AttemptNumber من @exam.MaxAttempts</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var totalQuestions = @questions.Count;
+        var currentQuestionIndex = 0;
+        var answeredQuestions = {};
+
+        function navigateQuestion(delta) {
+            var newIndex = currentQuestionIndex + delta;
+            if (newIndex >= 0 && newIndex < totalQuestions) {
+                goToQuestion(newIndex);
+            }
+        }
+
+        function goToQuestion(index) {
+            document.querySelectorAll('.question-container').forEach(function(el) {
+                el.classList.add('d-none');
+            });
+            document.querySelector('.question-container[data-question="' + index + '"]').classList.remove('d-none');
+            currentQuestionIndex = index;
+            document.getElementById('currentQuestion').textContent = index + 1;
+            document.getElementById('prevBtn').disabled = index === 0;
+            document.getElementById('nextBtn').disabled = index === totalQuestions - 1;
+            updateQuestionNav();
+        }
+
+        function updateQuestionNav() {
+            document.querySelectorAll('.question-nav').forEach(function(btn) {
+                var idx = parseInt(btn.getAttribute('data-question'));
+                var answered = answeredQuestions[idx] || false;
+                btn.classList.remove('btn-success', 'btn-outline-secondary', 'btn-primary');
+                if (idx === currentQuestionIndex) {
+                    btn.classList.add('btn-primary');
+                } else if (answered) {
+                    btn.classList.add('btn-success');
+                } else {
+                    btn.classList.add('btn-outline-secondary');
+                }
+            });
+        }
+
+        document.querySelectorAll('input[type="radio"]').forEach(function(input) {
+            input.addEventListener('change', function() {
+                var container = this.closest('.question-container');
+                if (container) {
+                    var idx = parseInt(container.getAttribute('data-question'));
+                    answeredQuestions[idx] = true;
+                    updateQuestionNav();
+                }
+            });
+        });
+
+        // Timer
+        var totalMinutes = parseInt(document.getElementById('timer').getAttribute('data-minutes'));
+        var timeInSeconds = totalMinutes * 60;
+
+        function updateTimer() {
+            var minutes = Math.floor(timeInSeconds / 60);
+            var seconds = timeInSeconds % 60;
+            document.getElementById('timer').textContent = minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+            if (timeInSeconds <= 0) {
+                document.getElementById('examForm').submit();
+            }
+            timeInSeconds--;
+        }
+        setInterval(updateTimer, 1000);
+        updateQuestionNav();
+    </script>
+
+    <style>
+        .option-card {
+            border: 1px solid #dee2e6;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .option-card:hover {
+            border-color: #0d6efd;
+            background-color: #f0f7ff;
+        }
+        .option-card input:checked + label {
+            font-weight: 600;
+        }
+        .option-card:has(input:checked) {
+            border-color: #0d6efd;
+            background-color: #e7f1ff;
+        }
+    </style>
+}

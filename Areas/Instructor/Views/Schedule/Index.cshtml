@@ -1,0 +1,74 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "الجدول الأسبوعي";
+    var grouped = ViewBag.Grouped as Dictionary<DayOfWeek, List<CourseSchedule>>;
+    var dayNames = new Dictionary<DayOfWeek, string>
+    {
+        { DayOfWeek.Saturday, "السبت" },
+        { DayOfWeek.Sunday, "الأحد" },
+        { DayOfWeek.Monday, "الإثنين" },
+        { DayOfWeek.Tuesday, "الثلاثاء" },
+        { DayOfWeek.Wednesday, "الأربعاء" },
+        { DayOfWeek.Thursday, "الخميس" },
+        { DayOfWeek.Friday, "الجمعة" }
+    };
+    var today = DateTime.UtcNow.DayOfWeek;
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 fw-bold mb-0"><i class="bi bi-calendar-week ms-2"></i>الجدول الأسبوعي</h1>
+</div>
+<div class="table-responsive">
+    <table class="table table-bordered text-center align-middle" style="min-width:900px;">
+        <thead class="table-dark">
+            <tr>
+                @foreach (var day in new[] { DayOfWeek.Saturday, DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday })
+                {
+                    <th class="@(day == today ? "bg-primary" : "")">@dayNames[day]</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                var maxSlots = grouped!.Values.Max(g => g.Count);
+            }
+            @if (maxSlots == 0)
+            {
+                <tr>
+                    <td colspan="7" class="text-muted py-4">لا توجد مواعيد مجدولة</td>
+                </tr>
+            }
+            else
+            {
+                for (int row = 0; row < maxSlots; row++)
+                {
+                    <tr>
+                        @foreach (var day in new[] { DayOfWeek.Saturday, DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday })
+                        {
+                            var slots = grouped[day];
+                            if (row < slots.Count)
+                            {
+                                var s = slots[row];
+                                <td class="@(day == today ? "table-primary" : "")" style="min-height:80px;">
+                                    <div class="fw-bold small">@s.Course?.Title</div>
+                                    <div class="text-muted small">@s.StartTime.ToString(@"hh\:mm") - @s.EndTime.ToString(@"hh\:mm")</div>
+                                    @if (!string.IsNullOrEmpty(s.Location))
+                                    {
+                                        <div class="text-muted small"><i class="bi bi-geo-alt"></i> @s.Location</div>
+                                    }
+                                    @if (!string.IsNullOrEmpty(s.MeetingUrl))
+                                    {
+                                        <a href="@s.MeetingUrl" target="_blank" class="btn btn-sm btn-outline-primary mt-1 rounded-pill"><i class="bi bi-camera-video"></i></a>
+                                    }
+                                </td>
+                            }
+                            else
+                            {
+                                <td class="@(day == today ? "table-primary" : "")"></td>
+                            }
+                        }
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

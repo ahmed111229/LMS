@@ -1,0 +1,155 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "إدارة الشهادات";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">إدارة الشهادات</h1>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> إصدار شهادة جديدة
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small">بحث</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="اسم الطالب أو رقم الشهادة..." value="@ViewBag.Search">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">الحالة</label>
+                <select name="status" class="form-select">
+                    <option value="">الكل</option>
+                    <option value="1" selected="@(ViewBag.StatusFilter == "1")">صالحة</option>
+                    <option value="2" selected="@(ViewBag.StatusFilter == "2")">ملغية</option>
+                    <option value="3" selected="@(ViewBag.StatusFilter == "3")">منتهية</option>
+                    <option value="4" selected="@(ViewBag.StatusFilter == "4")">قيد الإصدار</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">من تاريخ</label>
+                <input type="date" name="from" class="form-control" value="@ViewBag.From?.ToString("yyyy-MM-dd")">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">إلى تاريخ</label>
+                <input type="date" name="to" class="form-control" value="@ViewBag.To?.ToString("yyyy-MM-dd")">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> تصفية</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>رقم الشهادة</th>
+                        <th>اسم الطالب</th>
+                        <th>الكورس</th>
+                        <th>تاريخ الإصدار</th>
+                        <th>الحالة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.Certificates != null && ViewBag.Certificates.Count > 0)
+                    {
+                        foreach (var cert in ViewBag.Certificates)
+                        {
+                            <tr>
+                                <td class="small fw-medium">@cert.CertificateNumber</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <i class="bi bi-person-circle text-muted"></i>
+                                        <span>@cert.Student?.FullName</span>
+                                    </div>
+                                </td>
+                                <td>@cert.Course?.Title</td>
+                                <td class="small text-muted">@cert.IssuedAt.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    <span class="badge @(cert.Status switch {
+                                        CertificateStatus.Valid => "bg-success",
+                                        CertificateStatus.Revoked => "bg-danger",
+                                        CertificateStatus.Expired => "bg-secondary",
+                                        CertificateStatus.Pending => "bg-warning text-dark",
+                                        _ => "bg-light text-dark"
+                                    })">
+                                        @(cert.Status switch
+                                        {
+                                            CertificateStatus.Valid => "صالحة",
+                                            CertificateStatus.Revoked => "ملغية",
+                                            CertificateStatus.Expired => "منتهية",
+                                            CertificateStatus.Pending => "قيد الإصدار",
+                                            _ => cert.Status.ToString()
+                                        })
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Details" asp-route-id="@cert.Id" class="btn btn-outline-info" title="تفاصيل">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a asp-action="Download" asp-route-id="@cert.Id" class="btn btn-outline-success" title="تحميل PDF">
+                                            <i class="bi bi-filetype-pdf"></i>
+                                        </a>
+                                        @if (cert.Status == CertificateStatus.Valid)
+                                        {
+                                            <form method="post" asp-action="Revoke" asp-route-id="@cert.Id" class="d-inline" onsubmit="return confirm('إلغاء هذه الشهادة؟')">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-outline-danger" title="إلغاء">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-award fs-1 d-block mb-2"></i>
+                                لا توجد شهادات
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @if (ViewBag.TotalPages > 1)
+    {
+        <div class="card-footer bg-white border-0">
+            <nav>
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.StatusFilter" asp-route-from="@ViewBag.From?.ToString("yyyy-MM-dd")" asp-route-to="@ViewBag.To?.ToString("yyyy-MM-dd")">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    @for (int p = 1; p <= ViewBag.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == ViewBag.CurrentPage ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.StatusFilter" asp-route-from="@ViewBag.From?.ToString("yyyy-MM-dd")" asp-route-to="@ViewBag.To?.ToString("yyyy-MM-dd")">@p</a>
+                        </li>
+                    }
+                    <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.StatusFilter" asp-route-from="@ViewBag.From?.ToString("yyyy-MM-dd")" asp-route-to="@ViewBag.To?.ToString("yyyy-MM-dd")">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

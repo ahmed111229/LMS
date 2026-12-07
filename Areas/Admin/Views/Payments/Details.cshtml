@@ -1,0 +1,486 @@
+@using LMS.Models.Entities
+@using System.IO
+@model Payment
+@{
+    ViewData["Title"] = $"تفاصيل الدفعة - {Model.PaymentNumber}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-credit-card ms-2"></i>تفاصيل الدفعة</h4>
+        <p class="text-muted mb-0 small">@Model.PaymentNumber</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-3">
+            <i class="bi bi-arrow-right ms-1"></i>العودة للقائمة
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-white py-3 rounded-top-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-info-circle ms-2"></i>معلومات الدفعة</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">رقم الدفعة</small>
+                        <span class="fw-semibold">@Model.PaymentNumber</span>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">المبلغ</small>
+                        <span class="fw-bold fs-5 text-primary">@Model.Amount.ToString("N2") ج.م</span>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">صافي المبلغ</small>
+                        <span class="fw-semibold">@Model.NetAmount.ToString("N2") ج.م</span>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">رسوم المعالجة</small>
+                        <span class="fw-semibold">@Model.FeeAmount.ToString("N2") ج.م</span>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">الحالة</small>
+                        <span class="badge @(Model.Status switch {
+                            PaymentStatus.Completed => "bg-success",
+                            PaymentStatus.Pending => "bg-warning text-dark",
+                            PaymentStatus.Processing => "bg-info",
+                            PaymentStatus.Failed => "bg-danger",
+                            PaymentStatus.Refunded => "bg-secondary",
+                            PaymentStatus.PartiallyRefunded => "bg-secondary",
+                            PaymentStatus.Cancelled => "bg-dark",
+                            PaymentStatus.Expired => "bg-light text-dark",
+                            _ => "bg-light text-dark"
+                        }) rounded-pill">
+                            @(Model.Status switch
+                            {
+                                PaymentStatus.Pending => "معلقة",
+                                PaymentStatus.Processing => "قيد المعالجة",
+                                PaymentStatus.Completed => "مكتملة",
+                                PaymentStatus.Failed => "فاشلة",
+                                PaymentStatus.Cancelled => "ملغية",
+                                PaymentStatus.Refunded => "مسترجعة",
+                                PaymentStatus.PartiallyRefunded => "مسترجع جزئي",
+                                PaymentStatus.Expired => "منتهية",
+                                _ => Model.Status.ToString()
+                            })
+                        </span>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">طريقة الدفع</small>
+                        <span class="badge bg-light text-dark fs-6 fw-normal">
+                            @(Model.Method switch {
+                                PaymentMethod.Cash => "نقدي",
+                                PaymentMethod.Card => "بطاقة",
+                                PaymentMethod.BankTransfer => "تحويل بنكي",
+                                PaymentMethod.Wallet => "محفظة",
+                                PaymentMethod.Installment => "تقسيط",
+                                _ => Model.Method.ToString()
+                            })
+                        </span>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">البوابة</small>
+                        <span>@(Model.Gateway switch {
+                            PaymentGateway.Manual => "يدوي",
+                            PaymentGateway.Instapay => "انستاباي",
+                            PaymentGateway.VodafoneCash => "فودافون كاش",
+                            PaymentGateway.Fawry => "فوري",
+                            PaymentGateway.Paymob => "باي موب",
+                            PaymentGateway.Stripe => "سترايب",
+                            PaymentGateway.PayPal => "باي بال",
+                            _ => Model.Gateway.ToString()
+                        })</span>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">العملة</small>
+                        <span class="fw-semibold">@Model.Currency</span>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">تاريخ الإنشاء</small>
+                        <span>@Model.CreatedAt.ToString("dd MMMM yyyy HH:mm")</span>
+                    </div>
+                    @if (Model.PaidAt.HasValue)
+                    {
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">تاريخ الدفع</small>
+                            <span>@Model.PaidAt.Value.ToString("dd MMMM yyyy HH:mm")</span>
+                        </div>
+                    }
+                    @if (Model.ExpiresAt.HasValue)
+                    {
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">تاريخ الانتهاء</small>
+                            <span>@Model.ExpiresAt.Value.ToString("dd MMMM yyyy")</span>
+                        </div>
+                    }
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Notes))
+                {
+                    <hr />
+                    <small class="text-muted d-block">ملاحظات</small>
+                    <p class="mb-0">@Model.Notes</p>
+                }
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-white py-3 rounded-top-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-person ms-2"></i>معلومات المستخدم</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width:50px;height:50px">
+                        <i class="bi bi-person fs-4 text-muted"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-0">@Model.User?.FullName</h6>
+                        <small class="text-muted">@Model.User?.Email</small>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">البريد الإلكتروني</small>
+                        <span>@Model.User?.Email</span>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">رقم الهاتف</small>
+                        <span>@Model.User?.PhoneNumber</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Enrollment != null)
+        {
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-white py-3 rounded-top-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-book ms-2"></i>معلومات التسجيل</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">الدورة</small>
+                            <span class="fw-semibold">@Model.Enrollment.Course?.Title</span>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">حالة التسجيل</small>
+                            <span class="badge bg-@(Model.Enrollment.Status switch {
+                                EnrollmentStatus.Active => "success",
+                                EnrollmentStatus.Completed => "info",
+                                EnrollmentStatus.Pending => "warning",
+                                EnrollmentStatus.Cancelled => "danger",
+                                EnrollmentStatus.Expired => "secondary",
+                                _ => "secondary"
+                            }) rounded-pill">
+                                @(Model.Enrollment.Status switch {
+                                    EnrollmentStatus.Active => "نشط",
+                                    EnrollmentStatus.Completed => "مكتمل",
+                                    EnrollmentStatus.Pending => "معلق",
+                                    EnrollmentStatus.Cancelled => "ملغي",
+                                    EnrollmentStatus.Expired => "منتهي",
+                                    _ => ""
+                                })
+                            </span>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">تاريخ التسجيل</small>
+                            <span>@Model.Enrollment.CreatedAt.ToString("dd MMMM yyyy")</span>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">المبلغ المدفوع</small>
+                            <span class="fw-semibold">@Model.Enrollment.PaidAmount.ToString("N2") ج.م</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Model.Installment != null)
+        {
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-white py-3 rounded-top-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-layers ms-2"></i>خطة التقسيط</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">رقم القسط</small>
+                            <span class="fw-semibold">@Model.Installment.InstallmentNumber</span>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">المبلغ</small>
+                            <span>@Model.Installment.Amount.ToString("N2") ج.م</span>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">المبلغ المدفوع</small>
+                            <span>@Model.Installment.PaidAmount.ToString("N2") ج.م</span>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">تاريخ الاستحقاق</small>
+                            <span>@Model.Installment.DueDate.ToString("dd MMMM yyyy")</span>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">الحالة</small>
+                            <span class="badge bg-@(Model.Installment.Status switch {
+                                InstallmentStatus.Paid => "success",
+                                InstallmentStatus.Pending => "warning",
+                                InstallmentStatus.Overdue => "danger",
+                                InstallmentStatus.Cancelled => "secondary",
+                                InstallmentStatus.PartiallyPaid => "info",
+                                _ => "secondary"
+                            }) rounded-pill">
+                                @(Model.Installment.Status switch {
+                                    InstallmentStatus.Paid => "مدفوع",
+                                    InstallmentStatus.Pending => "معلق",
+                                    InstallmentStatus.Overdue => "متأخر",
+                                    InstallmentStatus.Cancelled => "ملغي",
+                                    InstallmentStatus.PartiallyPaid => "مدفوع جزئي",
+                                    _ => ""
+                                })
+                            </span>
+                        </div>
+                        @if (Model.Installment.PaidAt.HasValue)
+                        {
+                            <div class="col-md-4">
+                                <small class="text-muted d-block">تاريخ الدفع</small>
+                                <span>@Model.Installment.PaidAt.Value.ToString("dd MMMM yyyy")</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-white py-3 rounded-top-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-arrow-left-right ms-2"></i>تفاصيل المعاملة</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">رقم المعاملة</small>
+                        <span dir="ltr" class="fw-semibold">@(Model.TransactionId ?? "—")</span>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">رقم معاملة البوابة</small>
+                        <span dir="ltr" class="fw-semibold">@(Model.GatewayTransactionId ?? "—")</span>
+                    </div>
+                    <div class="col-12">
+                        <small class="text-muted d-block">استجابة البوابة</small>
+                        <pre class="bg-light p-3 rounded small mb-0" dir="ltr">@(Model.GatewayResponse ?? "—")</pre>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.IpAddress))
+                    {
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">عنوان IP</small>
+                            <span dir="ltr">@Model.IpAddress</span>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.ReceiptUrl))
+                    {
+                        <div class="col-12">
+                            <small class="text-muted d-block">إيصال الدفع المرفوع</small>
+                            <div class="mt-2">
+                                @{
+                                    var isPdf = Model.ReceiptUrl.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
+                                }
+                                @if (isPdf)
+                                {
+                                    <a href="@Model.ReceiptUrl" target="_blank" class="btn btn-outline-danger">
+                                        <i class="bi bi-file-earmark-pdf"></i> عرض PDF
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a href="@Model.ReceiptUrl" target="_blank">
+                                        <img src="@Model.ReceiptUrl" alt="Receipt" class="img-fluid rounded border" style="max-height:300px; box-shadow:0 2px 8px rgba(0,0,0,.1);" />
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        @if (Model.Status == PaymentStatus.Completed)
+        {
+            <div class="card border-0 shadow-sm rounded-3 mb-4 border-danger">
+                <div class="card-body text-center py-4">
+                    <i class="bi bi-arrow-return-left fs-1 text-danger mb-2 d-block"></i>
+                    <h6 class="fw-bold">الاسترداد</h6>
+                    <p class="small text-muted mb-3">يمكن استرداد هذه الدفعة</p>
+                    <button type="button" class="btn btn-danger w-100" data-bs-toggle="modal" data-bs-target="#refundModal">
+                        <i class="bi bi-arrow-return-left ms-1"></i>استرداد الدفعة
+                    </button>
+                </div>
+            </div>
+        }
+
+        @if (Model.RefundedAt.HasValue || Model.RefundAmount.HasValue)
+        {
+            <div class="card border-0 shadow-sm rounded-3 mb-4 border-info">
+                <div class="card-header bg-white py-3 rounded-top-3">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-arrow-return-left ms-2"></i>معلومات الاسترداد</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted d-block">المبلغ المسترد</small>
+                        <span class="fw-bold fs-5 text-danger">@(Model.RefundAmount?.ToString("N2") ?? "—") ج.م</span>
+                    </div>
+                    @if (Model.RefundedAt.HasValue)
+                    {
+                        <div class="mb-3">
+                            <small class="text-muted d-block">تاريخ الاسترداد</small>
+                            <span>@Model.RefundedAt.Value.ToString("dd MMMM yyyy HH:mm")</span>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.RefundReason))
+                    {
+                        <div>
+                            <small class="text-muted d-block">سبب الاسترداد</small>
+                            <p class="mb-0 small">@Model.RefundReason</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-white py-3 rounded-top-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-clock-history ms-2"></i>الجدول الزمني</h6>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item py-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width:32px;height:32px">
+                                <i class="bi bi-plus-lg small"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">تم الإنشاء</small>
+                                <span class="small">@Model.CreatedAt.ToString("dd MMMM yyyy HH:mm")</span>
+                            </div>
+                        </div>
+                    </li>
+                    @if (Model.Status >= PaymentStatus.Processing)
+                    {
+                        <li class="list-group-item py-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-info text-white d-flex align-items-center justify-content-center" style="width:32px;height:32px">
+                                    <i class="bi bi-arrow-repeat small"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">قيد المعالجة</small>
+                                    <span class="small">@Model.CreatedAt.ToString("dd MMMM yyyy HH:mm")</span>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                    @if (Model.Status == PaymentStatus.Completed || Model.Status == PaymentStatus.Refunded || Model.Status == PaymentStatus.PartiallyRefunded)
+                    {
+                        <li class="list-group-item py-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width:32px;height:32px">
+                                    <i class="bi bi-check-lg small"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">تمت المعالجة</small>
+                                    <span class="small">@(Model.PaidAt?.ToString("dd MMMM yyyy HH:mm") ?? "—")</span>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                    @if (Model.Status == PaymentStatus.Failed)
+                    {
+                        <li class="list-group-item py-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center" style="width:32px;height:32px">
+                                    <i class="bi bi-x-lg small"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">فشلت المعاملة</small>
+                                    <span class="small">@Model.CreatedAt.ToString("dd MMMM yyyy HH:mm")</span>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                    @if (Model.Status == PaymentStatus.Cancelled)
+                    {
+                        <li class="list-group-item py-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center" style="width:32px;height:32px">
+                                    <i class="bi bi-x-circle small"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">ملغية</small>
+                                    <span class="small">@(Model.UpdatedAt?.ToString("dd MMMM yyyy HH:mm") ?? "—")</span>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                    @if (Model.Status == PaymentStatus.Refunded || Model.Status == PaymentStatus.PartiallyRefunded)
+                    {
+                        <li class="list-group-item py-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width:32px;height:32px">
+                                    <i class="bi bi-arrow-return-left small"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">تم الاسترداد</small>
+                                    <span class="small">@(Model.RefundedAt?.ToString("dd MMMM yyyy HH:mm") ?? "—")</span>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Refund Modal -->
+@if (Model.Status == PaymentStatus.Completed)
+{
+    <div class="modal fade" id="refundModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" asp-action="Refund" asp-route-id="@Model.Id">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-header">
+                        <h5 class="modal-title">استرداد الدفعة</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle ms-1"></i>
+                            المبلغ الأصلي: <strong>@Model.NetAmount.ToString("N2") ج.م</strong>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">المبلغ المسترد <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="number" name="amount" class="form-control" step="0.01" min="0.01" max="@Model.NetAmount" value="@Model.NetAmount" required />
+                                <span class="input-group-text">ج.م</span>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">سبب الاسترداد</label>
+                            <textarea name="reason" class="form-control" rows="3" placeholder="أدخل سبب الاسترداد..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-arrow-return-left ms-1"></i>تأكيد الاسترداد
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}

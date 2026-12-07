@@ -1,0 +1,535 @@
+@{
+    ViewData["Title"] = ViewBag.PageTitle;
+    var course = ViewBag.Course as Course;
+    var totalStudents = ViewBag.TotalStudents as int? ?? 0;
+    var totalEnrollments = ViewBag.TotalEnrollments as int? ?? 0;
+    var totalRevenue = ViewBag.TotalRevenue as decimal? ?? 0;
+    var averageRating = ViewBag.AverageRating as double? ?? 0;
+}
+
+@if (course == null)
+{
+    <div class="alert alert-danger">الدورة غير موجودة</div>
+    return;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-book ms-2"></i>@course.Title</h4>
+        <p class="text-muted mb-0 small">@course.Code</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@course.Id" class="btn btn-outline-primary rounded-3">
+            <i class="bi bi-pencil ms-1"></i>تعديل
+        </a>
+        <form asp-action="Publish" asp-route-id="@course.Id" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            @if (course.Status == CourseStatus.Published)
+            {
+                <button type="submit" formaction="@Url.Action("Unpublish", new { id = course.Id })" class="btn btn-outline-warning rounded-3">
+                    <i class="bi bi-pause-circle ms-1"></i>إلغاء النشر
+                </button>
+            }
+            else if (course.Status == CourseStatus.Draft || course.Status == CourseStatus.Rejected)
+            {
+                <button type="submit" class="btn btn-success rounded-3">
+                    <i class="bi bi-send ms-1"></i>نشر الدورة
+                </button>
+            }
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm rounded-3 bg-light">
+            <div class="card-body text-center py-3">
+                <h3 class="fw-bold mb-0 text-primary">@totalStudents</h3>
+                <small class="text-muted">طلاب نشطون</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm rounded-3 bg-light">
+            <div class="card-body text-center py-3">
+                <h3 class="fw-bold mb-0 text-success">@totalEnrollments</h3>
+                <small class="text-muted">إجمالي المسجلين</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm rounded-3 bg-light">
+            <div class="card-body text-center py-3">
+                <h3 class="fw-bold mb-0 text-warning">@totalRevenue.ToString("N2")</h3>
+                <small class="text-muted">الإيرادات</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm rounded-3 bg-light">
+            <div class="card-body text-center py-3">
+                <h3 class="fw-bold mb-0 text-info">@averageRating.ToString("0.0")</h3>
+                <small class="text-muted">التقييم</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ul class="nav nav-tabs mb-4" id="courseTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="modules-tab" data-bs-toggle="tab" data-bs-target="#modules" type="button" role="tab">
+            <i class="bi bi-collection ms-1"></i>الوحدات والدروس
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="materials-tab" data-bs-toggle="tab" data-bs-target="#materials" type="button" role="tab">
+            <i class="bi bi-folder ms-1"></i>المواد الدراسية
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="students-tab" data-bs-toggle="tab" data-bs-target="#students" type="button" role="tab">
+            <i class="bi bi-people ms-1"></i>الطلاب المسجلين
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="exams-tab" data-bs-toggle="tab" data-bs-target="#exams" type="button" role="tab">
+            <i class="bi bi-pencil-square ms-1"></i>الاختبارات
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="modules" role="tabpanel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-collection ms-2"></i>الوحدات التعليمية</h5>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addModuleModal">
+                <i class="bi bi-plus-lg ms-1"></i>إضافة وحدة
+            </button>
+        </div>
+
+        <div class="accordion" id="modulesAccordion">
+            @if (course.Modules != null && course.Modules.Any())
+            {
+                int moduleIndex = 0;
+                foreach (var module in course.Modules.OrderBy(m => m.Order))
+                {
+                    <div class="accordion-item border-0 mb-2 shadow-sm rounded-3">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button @(moduleIndex > 0 ? "collapsed" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#module@(module.Id)">
+                                <div class="d-flex justify-content-between align-items-center w-100 ms-3">
+                                    <span class="fw-semibold">
+                                        <span class="badge bg-primary ms-2">@module.Order</span>
+                                        @module.Title
+                                    </span>
+                                    <span class="badge bg-light text-dark ms-2">@(module.Lessons?.Count ?? 0) دروس</span>
+                                </div>
+                            </button>
+                        </h2>
+                        <div id="module@(module.Id)" class="accordion-collapse collapse @(moduleIndex == 0 ? "show" : "")" data-bs-parent="#modulesAccordion">
+                            <div class="accordion-body p-0">
+                                <div class="list-group list-group-flush">
+                                    @if (module.Lessons != null && module.Lessons.Any())
+                                    {
+                                        foreach (var lesson in module.Lessons.OrderBy(l => l.Order))
+                                        {
+                                            <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <span class="badge bg-secondary rounded-pill">@lesson.Order</span>
+                                                    <i class="bi bi-@(lesson.Type switch {
+                                                        LessonType.Video => "play-circle text-danger",
+                                                        LessonType.Text => "file-text text-primary",
+                                                        LessonType.Audio => "volume-up text-success",
+                                                        LessonType.Document => "file-earmark-text text-warning",
+                                                        LessonType.Quiz => "question-circle text-info",
+                                                        LessonType.Assignment => "clipboard text-secondary",
+                                                        LessonType.Live => "camera-video text-success",
+                                                        _ => "play-circle text-danger"
+                                                    }) fs-5"></i>
+                                                    <div>
+                                                        <h6 class="mb-0">@lesson.Title</h6>
+                                                        <small class="text-muted">
+                                                            @(lesson.Type switch {
+                                                                LessonType.Video => "فيديو",
+                                                                LessonType.Text => "نص",
+                                                                LessonType.Audio => "صوت",
+                                                                LessonType.Document => "مستند",
+                                                                LessonType.Quiz => "اختبار",
+                                                                LessonType.Assignment => "واجب",
+                                                                LessonType.Live => "مباشر",
+                                                                _ => "غير معروف"
+                                                            })
+                                                            @if (lesson.EstimatedDurationMinutes > 0)
+                                                            {
+                                                                <span class="mx-2">|</span>@lesson.EstimatedDurationMinutes <text>دقيقة</text>
+                                                            }
+                                                            @if (lesson.IsFree)
+                                                            {
+                                                                <span class="badge bg-success ms-2">مجاني</span>
+                                                            }
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex gap-1">
+                                                    <button type="button" class="btn btn-sm btn-outline-primary" title="تعديل"
+                                                            data-bs-toggle="modal" data-bs-target="#editLessonModal@(lesson.Id)">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </button>
+                                                    <form asp-action="DeleteLesson" asp-route-id="@lesson.Id" asp-route-courseId="@course.Id" method="post" class="d-inline"
+                                                          onsubmit="return confirm('هل أنت متأكد من حذف هذا الدرس؟')">
+                                                        @Html.AntiForgeryToken()
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                    <div class="list-group-item border-0 text-center py-2">
+                                        <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#addLessonModal@(module.Id)">
+                                            <i class="bi bi-plus-lg ms-1"></i>إضافة درس
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    moduleIndex++;
+                }
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-collection fs-1 d-block mb-3"></i>
+                    <h6>لا توجد وحدات تعليمية بعد</h6>
+                    <p class="small">قم بإضافة وحدات ودروس للدورة</p>
+                </div>
+            }
+        </div>
+
+        <!-- Add Module Modal -->
+        <div class="modal fade" id="addModuleModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form asp-action="CreateModule" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="courseId" value="@course.Id" />
+                        <div class="modal-header">
+                            <h5 class="modal-title">إضافة وحدة جديدة</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">عنوان الوحدة <span class="text-danger">*</span></label>
+                                <input type="text" name="title" class="form-control" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">الوصف</label>
+                                <textarea name="description" class="form-control" rows="3"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">الترتيب</label>
+                                <input type="number" name="order" class="form-control" value="0" />
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-primary">إضافة</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Lesson Modals -->
+        @if (course.Modules != null)
+        {
+            foreach (var module in course.Modules)
+            {
+                <div class="modal fade" id="addLessonModal@(module.Id)" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form asp-action="CreateLesson" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="moduleId" value="@module.Id" />
+                                <input type="hidden" name="courseId" value="@course.Id" />
+                                <div class="modal-header">
+                                    <h5 class="modal-title">إضافة درس - @module.Title</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">عنوان الدرس <span class="text-danger">*</span></label>
+                                        <input type="text" name="title" class="form-control" required />
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">النوع</label>
+                                        <select name="type" class="form-select">
+                                            <option value="1">فيديو</option>
+                                            <option value="2">نص</option>
+                                            <option value="3">صوت</option>
+                                            <option value="4">مستند</option>
+                                            <option value="5">اختبار</option>
+                                            <option value="6">واجب</option>
+                                            <option value="7">مباشر</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input type="checkbox" name="isFree" class="form-check-input" value="true" />
+                                        <label class="form-check-label">درس مجاني</label>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" class="btn btn-primary">إضافة</button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="tab-pane fade" id="materials" role="tabpanel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-folder ms-2"></i>المواد الدراسية</h5>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addMaterialModal">
+                <i class="bi bi-plus-lg ms-1"></i>إضافة مادة
+            </button>
+        </div>
+        @if (course.Materials != null && course.Materials.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>العنوان</th>
+                            <th>النوع</th>
+                            <th>الملف</th>
+                            <th>عمومي</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var material in course.Materials.OrderByDescending(m => m.CreatedAt))
+                        {
+                            <tr>
+                                <td class="fw-semibold">@material.Title</td>
+                                <td><span class="badge bg-secondary">@(material.Type switch { MaterialType.Document => "مستند", MaterialType.Video => "فيديو", MaterialType.Audio => "صوت", MaterialType.Image => "صورة", MaterialType.Archive => "مضغوط", MaterialType.Code => "كود", _ => "آخر" })</span></td>
+                                <td>@material.FileName</td>
+                                <td>@(material.IsPublic ? "نعم" : "لا")</td>
+                                <td>
+                                    <form asp-action="DeleteMaterial" asp-route-id="@material.Id" asp-route-courseId="@course.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('هل أنت متأكد؟')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-folder fs-1 d-block mb-3"></i>
+                <h6>لا توجد مواد دراسية مضافة</h6>
+            </div>
+        }
+    </div>
+
+    <div class="tab-pane fade" id="students" role="tabpanel">
+        <h5 class="fw-bold mb-3"><i class="bi bi-people ms-2"></i>الطلاب المسجلين (@totalEnrollments)</h5>
+        @if (course.Enrollments != null && course.Enrollments.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>الطالب</th>
+                            <th>البريد الإلكتروني</th>
+                            <th>تاريخ التسجيل</th>
+                            <th>الحالة</th>
+                            <th>نسبة التقدم</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var enrollment in course.Enrollments.OrderByDescending(e => e.CreatedAt))
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width:35px;height:35px">
+                                            <i class="bi bi-person text-muted small"></i>
+                                        </div>
+                                        <span class="fw-semibold">@enrollment.Student?.FullName</span>
+                                    </div>
+                                </td>
+                                <td>@enrollment.Student?.Email</td>
+                                <td>@enrollment.CreatedAt.ToString("dd MMMM yyyy")</td>
+                                <td>
+                                    <span class="badge bg-@(enrollment.Status switch {
+                                        EnrollmentStatus.Active => "success",
+                                        EnrollmentStatus.Completed => "info",
+                                        EnrollmentStatus.Pending => "warning",
+                                        EnrollmentStatus.Cancelled => "danger",
+                                        EnrollmentStatus.Expired => "secondary",
+                                        _ => "secondary"
+                                    }) rounded-pill">
+                                        @(enrollment.Status switch {
+                                            EnrollmentStatus.Active => "نشط",
+                                            EnrollmentStatus.Completed => "مكتمل",
+                                            EnrollmentStatus.Pending => "معلق",
+                                            EnrollmentStatus.Cancelled => "ملغي",
+                                            EnrollmentStatus.Expired => "منتهي",
+                                            _ => "غير معروف"
+                                        })
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="progress flex-grow-1" style="height:6px">
+                                            <div class="progress-bar bg-success" role="progressbar" style="width:@enrollment.ProgressPercentage%"></div>
+                                        </div>
+                                        <small class="text-muted">@enrollment.ProgressPercentage%</small>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-people fs-1 d-block mb-3"></i>
+                <h6>لا يوجد طلاب مسجلون بعد</h6>
+            </div>
+        }
+    </div>
+
+    <div class="tab-pane fade" id="exams" role="tabpanel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-pencil-square ms-2"></i>الاختبارات</h5>
+            <a asp-area="Instructor" asp-controller="Exams" asp-action="Create" asp-route-courseId="@course.Id" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-lg ms-1"></i>إنشاء اختبار
+            </a>
+        </div>
+        @if (course.Exams != null && course.Exams.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>العنوان</th>
+                            <th>النوع</th>
+                            <th>المدة</th>
+                            <th>الأسئلة</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var exam in course.Exams.OrderByDescending(e => e.CreatedAt))
+                        {
+                            <tr>
+                                <td class="fw-semibold">@exam.Title</td>
+                                <td><span class="badge bg-info">@(exam.Type switch { ExamType.Quiz => "اختبار قصير", ExamType.Midterm => "منتصف الفصل", ExamType.Final => "نهائي", ExamType.Assignment => "واجب", ExamType.Practice => "تدريب", ExamType.Certification => "شهادة", _ => "آخر" })</span></td>
+                                <td>@exam.DurationMinutes دقيقة</td>
+                                <td>@exam.QuestionsCount</td>
+                                <td>
+                                    <span class="badge bg-@(exam.IsPublished ? "success" : "secondary") rounded-pill">
+                                        @(exam.IsPublished ? "منشور" : "مسودة")
+                                    </span>
+                                </td>
+                                <td>
+                                    <a asp-area="Instructor" asp-controller="Exams" asp-action="ManageQuestions" asp-route-examId="@exam.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-list-check"></i>
+                                    </a>
+                                    <a asp-area="Instructor" asp-controller="Exams" asp-action="Edit" asp-route-id="@exam.Id" class="btn btn-sm btn-outline-info">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-pencil-square fs-1 d-block mb-3"></i>
+                <h6>لا توجد اختبارات بعد</h6>
+                <a asp-area="Instructor" asp-controller="Exams" asp-action="Create" asp-route-courseId="@course.Id" class="btn btn-primary btn-sm">إنشاء اختبار</a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Add Material Modal -->
+<div class="modal fade" id="addMaterialModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="CreateMaterial" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="courseId" value="@course.Id" />
+                <div class="modal-header">
+                    <h5 class="modal-title">إضافة مادة دراسية</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">العنوان <span class="text-danger">*</span></label>
+                        <input type="text" name="title" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">رابط الملف <span class="text-danger">*</span></label>
+                        <input type="text" name="fileUrl" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">اسم الملف</label>
+                        <input type="text" name="fileName" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">النوع</label>
+                        <select name="type" class="form-select">
+                            <option value="1">مستند</option>
+                            <option value="2">فيديو</option>
+                            <option value="3">صوت</option>
+                            <option value="4">صورة</option>
+                            <option value="5">مضغوط</option>
+                            <option value="6">كود</option>
+                            <option value="7">آخر</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">الوحدة المرتبطة</label>
+                        <select name="moduleId" class="form-select">
+                            <option value="">-- بدون وحدة --</option>
+                            @if (course.Modules != null)
+                            {
+                                foreach (var module in course.Modules)
+                                {
+                                    <option value="@module.Id">@module.Title</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input type="checkbox" name="isPublic" class="form-check-input" value="true" />
+                        <label class="form-check-label">مادة عامة (متاحة للجميع)</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">إضافة</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

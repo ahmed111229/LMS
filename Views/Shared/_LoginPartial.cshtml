@@ -1,0 +1,68 @@
+@using Microsoft.AspNetCore.Identity
+@using LMS.Models.Entities
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject Microsoft.Extensions.Localization.IStringLocalizer<LMS.SharedResource> L
+
+@if (SignInManager.IsSignedIn(User))
+{
+    @if (User.IsInRole("Admin"))
+    {
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-grid-3x3-gap-fill"></i> @L["لوحة التحكم"]
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i> @L["لوحة الإدارة"]</a></li>
+                <li><a class="dropdown-item" asp-area="Instructor" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-person-workspace"></i> @L["لوحة المدرب"]</a></li>
+                <li><a class="dropdown-item" asp-area="Student" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-person-video3"></i> @L["لوحة الطالب"]</a></li>
+            </ul>
+        </li>
+    }
+    else if (User.IsInRole("Instructor"))
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-area="Instructor" asp-controller="Dashboard" asp-action="Index">
+                <i class="bi bi-person-workspace"></i> @L["لوحة المدرب"]
+            </a>
+        </li>
+    }
+    else if (User.IsInRole("Student"))
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-area="Student" asp-controller="Dashboard" asp-action="Index">
+                <i class="bi bi-person-video3"></i> @L["لوحة الطالب"]
+            </a>
+        </li>
+    }
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person-circle"></i>
+            <span class="me-1">@User.Identity?.Name</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" asp-area="" asp-controller="Manage" asp-action="Index"><i class="bi bi-gear"></i> @L["إعدادات الحساب"]</a></li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline" id="logoutForm">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-left"></i> @L["تسجيل خروج"]</button>
+                </form>
+            </li>
+        </ul>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">
+            <i class="bi bi-box-arrow-in-right"></i> @L["دخول"]
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Register">
+            <i class="bi bi-person-plus"></i> @L["تسجيل"]
+        </a>
+    </li>
+}

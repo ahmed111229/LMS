@@ -1,0 +1,89 @@
+@model LoginViewModel
+@inject LMS.Services.ISiteSettingsProvider SiteSettings
+@inject Microsoft.Extensions.Localization.IStringLocalizer<LMS.SharedResource> L
+@{
+    var site = await SiteSettings.GetAsync();
+    var siteName = await SiteSettings.GetSiteNameAsync();
+    ViewData["Title"] = L["تسجيل الدخول"].Value;
+    var returnUrl = ViewBag.ReturnUrl as string;
+    var emailPlaceholder = L["أدخل بريدك الإلكتروني"].Value;
+    var passwordPlaceholder = L["أدخل كلمة المرور"].Value;
+}
+
+<div class="row justify-content-center py-5">
+    <div class="col-md-5 col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    @if (!string.IsNullOrEmpty(site.LogoUrl))
+                    {
+                        <img src="@site.LogoUrl" alt="@siteName" class="site-logo-lg mb-3" />
+                    }
+                    else
+                    {
+                        <div class="display-5 text-primary mb-3"><i class="bi bi-mortarboard-fill"></i></div>
+                    }
+                    <h3 class="fw-bold">@L["تسجيل الدخول"]</h3>
+                    <p class="text-muted">@L["أهلاً بك مرة أخرى في"] @siteName</p>
+                </div>
+
+                <form asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-bold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input asp-for="Email" class="form-control" placeholder="@emailPlaceholder" autocomplete="email" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-bold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input asp-for="Password" class="form-control" placeholder="@passwordPlaceholder" autocomplete="current-password" />
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label"></label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                        <i class="bi bi-box-arrow-in-left"></i> @L["تسجيل الدخول"]
+                    </button>
+
+                    <div class="text-center mb-3">
+                        <a asp-action="ForgotPassword" class="text-decoration-none small">@L["نسيت كلمة المرور؟"]</a>
+                    </div>
+
+                    <div class="text-center mb-3">
+                        <p class="text-muted mb-0">@L["ليس لديك حساب؟"] <a asp-action="Register" asp-route-returnUrl="@returnUrl" class="fw-bold text-decoration-none">@L["إنشاء حساب جديد"]</a></p>
+                    </div>
+
+                    <hr class="my-4" />
+                    <p class="text-center text-muted small mb-3">@L["أو تسجيل الدخول باستخدام"]</p>
+                    <div class="d-flex gap-2">
+                        <button type="submit" asp-action="ExternalLogin" asp-route-provider="Google" asp-route-returnUrl="@returnUrl" class="btn btn-outline-danger w-50">
+                            <i class="bi bi-google"></i> Google
+                        </button>
+                        <button type="submit" asp-action="ExternalLogin" asp-route-provider="Facebook" asp-route-returnUrl="@returnUrl" class="btn btn-outline-primary w-50">
+                            <i class="bi bi-facebook"></i> Facebook
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

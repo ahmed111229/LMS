@@ -1,0 +1,272 @@
+@{
+    ViewData["Title"] = ViewBag.PageTitle;
+    var activeEnrollments = ViewBag.ActiveEnrollments as int? ?? 0;
+    var completedEnrollments = ViewBag.CompletedEnrollments as int? ?? 0;
+    var totalEnrollments = ViewBag.TotalEnrollments as int? ?? 0;
+    var averageProgress = ViewBag.AverageProgress as int? ?? 0;
+    var enrollments = ViewBag.Enrollments as List<Enrollment> ?? new();
+    var upcomingSessions = ViewBag.UpcomingLiveSessions as List<LiveSession> ?? new();
+    var recentGrades = ViewBag.RecentGrades as List<ExamAttempt> ?? new();
+    var recentCertificates = ViewBag.RecentCertificates as List<Certificate> ?? new();
+    var notifications = ViewBag.Notifications as List<Notification> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-speedometer2 ms-2"></i>لوحة التحكم</h4>
+    <span class="text-muted">@DateTime.Now.ToString("dddd، dd MMMM yyyy")</span>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm rounded-3 bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1 opacity-75">الكورسات المسجلة</h6>
+                        <h2 class="mb-0 fw-bold">@totalEnrollments</h2>
+                    </div>
+                    <i class="bi bi-book fs-1 opacity-50"></i>
+                </div>
+                <small class="opacity-75"><i class="bi bi-arrow-up ms-1"></i>@activeEnrollments نشط</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm rounded-3 bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1 opacity-75">الكورسات المكتملة</h6>
+                        <h2 class="mb-0 fw-bold">@completedEnrollments</h2>
+                    </div>
+                    <i class="bi bi-check-circle fs-1 opacity-50"></i>
+                </div>
+                <small class="opacity-75">تم الإكمال بنجاح</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm rounded-3 bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1 opacity-75">الشهادات</h6>
+                        <h2 class="mb-0 fw-bold">@recentCertificates.Count</h2>
+                    </div>
+                    <i class="bi bi-award fs-1 opacity-50"></i>
+                </div>
+                <small class="opacity-75">شهادة مكتسبة</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm rounded-3 bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1 opacity-75">متوسط التقدم</h6>
+                        <h2 class="mb-0 fw-bold">@averageProgress%</h2>
+                    </div>
+                    <i class="bi bi-bar-chart fs-1 opacity-50"></i>
+                </div>
+                <div class="progress mt-2" style="height:4px">
+                    <div class="progress-bar bg-white" role="progressbar" style="width:@averageProgress%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-white border-bottom-0 d-flex justify-content-between align-items-center py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-book ms-2"></i>كورساتي</h5>
+                <a asp-action="MyCourses" class="btn btn-outline-primary btn-sm">عرض الكل</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    @foreach (var enrollment in enrollments.Take(5))
+                    {
+                        <div class="list-group-item border-0 py-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <h6 class="mb-0 fw-semibold">@enrollment.Course?.Title</h6>
+                                    <small class="text-muted">@enrollment.Course?.Category?.Name</small>
+                                </div>
+                                <span class="badge bg-@(enrollment.Status switch {
+                                    EnrollmentStatus.Active => "success",
+                                    EnrollmentStatus.Completed => "info",
+                                    EnrollmentStatus.Pending => "warning",
+                                    _ => "secondary"
+                                }) rounded-pill">
+                                    @(enrollment.Status switch {
+                                        EnrollmentStatus.Active => "نشط",
+                                        EnrollmentStatus.Completed => "مكتمل",
+                                        EnrollmentStatus.Pending => "معلق",
+                                        _ => ""
+                                    })
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>@enrollment.CompletedLessonsCount من @enrollment.TotalLessonsCount درس</span>
+                                <span>@enrollment.ProgressPercentage%</span>
+                            </div>
+                            <div class="progress" style="height:6px">
+                                <div class="progress-bar bg-success" role="progressbar" style="width:@enrollment.ProgressPercentage%"></div>
+                            </div>
+                        </div>
+                    }
+                    @if (!enrollments.Any())
+                    {
+                        <div class="list-group-item border-0 text-center py-4 text-muted">
+                            <i class="bi bi-book fs-3 d-block mb-2"></i>
+                            <p>لم تسجل في أي دورة بعد</p>
+                            <a asp-area="Student" asp-controller="Courses" asp-action="Index" class="btn btn-primary btn-sm">تصفح الكورسات</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-white border-bottom-0 d-flex justify-content-between align-items-center py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-pencil-square ms-2"></i>نتائج الاختبارات الأخيرة</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    @foreach (var grade in recentGrades.Take(5))
+                    {
+                        <div class="list-group-item border-0 py-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0 small fw-semibold">@grade.Exam?.Title</h6>
+                                    <small class="text-muted">@grade.Exam?.Course?.Title</small>
+                                </div>
+                                <div class="text-center">
+                                    <span class="badge bg-@(grade.IsPassed ? "success" : "danger") rounded-pill">
+                                        @if (grade.IsPassed) { <i class="bi bi-check-circle"></i> } else { <i class="bi bi-x-circle"></i> }
+                                        @grade.Percentage.ToString("0.0")%
+                                    </span>
+                                    <small class="d-block text-muted">@grade.ObtainedMarks / @grade.TotalMarks</small>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    @if (!recentGrades.Any())
+                    {
+                        <div class="list-group-item border-0 text-center py-4 text-muted">
+                            <i class="bi bi-pencil-square fs-3 d-block mb-2"></i>
+                            <p>لا توجد نتائج اختبارات بعد</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white border-bottom-0 py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-bell ms-2"></i>الإشعارات</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    @if (notifications.Any())
+                    {
+                        foreach (var notif in notifications.Take(5))
+                        {
+                            <div class="list-group-item border-0 py-2 @(notif.IsRead ? "" : "bg-light")">
+                                <div class="d-flex gap-2">
+                                    <i class="bi bi-@(notif.Type switch {
+                                        NotificationType.Success => "check-circle text-success",
+                                        NotificationType.Warning => "exclamation-triangle text-warning",
+                                        NotificationType.Error => "x-circle text-danger",
+                                        NotificationType.Payment => "credit-card text-primary",
+                                        NotificationType.Exam => "pencil-square text-info",
+                                        NotificationType.Certificate => "award text-warning",
+                                        NotificationType.Attendance => "clipboard-data text-success",
+                                        _ => "info-circle text-secondary"
+                                    })"></i>
+                                    <div>
+                                        <h6 class="mb-0 small fw-semibold">@notif.Title</h6>
+                                        <small class="text-muted">@notif.Message</small>
+                                        <div class="small text-muted mt-1">@notif.CreatedAt.ToString("dd MMMM yyyy hh:mm tt")</div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="list-group-item border-0 text-center py-4 text-muted">
+                            <i class="bi bi-bell-slash fs-3 d-block mb-2"></i>
+                            <p>لا توجد إشعارات</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-white border-bottom-0 py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-camera-video ms-2"></i>الجلسات المباشرة القادمة</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    @foreach (var session in upcomingSessions)
+                    {
+                        <div class="list-group-item border-0 py-3">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <i class="bi bi-camera-video text-primary"></i>
+                                <h6 class="mb-0 small fw-semibold">@session.Title</h6>
+                            </div>
+                            <small class="text-muted d-block ms-4">
+                                <i class="bi bi-book ms-1"></i>@session.Course?.Title
+                            </small>
+                            <small class="text-muted d-block ms-4">
+                                <i class="bi bi-calendar ms-1"></i>@session.ScheduledStartTime.ToString("dd MMMM yyyy - hh:mm tt")
+                            </small>
+                        </div>
+                    }
+                    @if (!upcomingSessions.Any())
+                    {
+                        <div class="list-group-item border-0 text-center py-4 text-muted">
+                            <i class="bi bi-calendar-check fs-3 d-block mb-2"></i>
+                            <p>لا توجد جلسات قادمة</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white border-bottom-0 py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-award ms-2"></i>الشهادات</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    @foreach (var cert in recentCertificates.Take(5))
+                    {
+                        <div class="list-group-item border-0 py-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-award text-warning"></i>
+                                <div>
+                                    <h6 class="mb-0 small fw-semibold">@cert.Course?.Title</h6>
+                                    <small class="text-muted">@cert.IssuedAt.ToString("dd MMMM yyyy")</small>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    @if (!recentCertificates.Any())
+                    {
+                        <div class="list-group-item border-0 text-center py-4 text-muted">
+                            <i class="bi bi-award fs-3 d-block mb-2"></i>
+                            <p>لم تحصل على شهادات بعد</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

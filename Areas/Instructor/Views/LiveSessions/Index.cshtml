@@ -1,0 +1,240 @@
+@model IEnumerable<LMS.Models.Entities.LiveSession>
+@{
+    ViewData["Title"] = "الجلسات المباشرة";
+    var sessions = Model?.ToList() ?? new();
+    var course = ViewBag.Course as LMS.Models.Entities.Course;
+    var statusFilter = Context.Request.Query["status"].FirstOrDefault();
+    var dateFrom = Context.Request.Query["dateFrom"].FirstOrDefault();
+    var dateTo = Context.Request.Query["dateTo"].FirstOrDefault();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-camera-video ms-2"></i>الجلسات المباشرة</h4>
+        @if (course != null)
+        {
+            <p class="text-muted mb-0 small">
+                <a asp-area="Instructor" asp-controller="Courses" asp-action="Details" asp-route-id="@course.Id" class="text-decoration-none">@course.Title</a>
+                <span class="mx-2">·</span>
+                @sessions.Count جلسة
+            </p>
+        }
+    </div>
+    <a asp-action="Create" asp-route-courseId="@course?.Id" class="btn btn-primary rounded-3">
+        <i class="bi bi-plus-lg ms-1"></i>جدولة جلسة جديدة
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+        <i class="bi bi-check-circle me-1"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle me-1"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small">الحالة</label>
+                <select name="status" class="form-select">
+                    <option value="">الكل</option>
+                    <option value="1" selected="@(statusFilter == "1")">مجدولة</option>
+                    <option value="2" selected="@(statusFilter == "2")">مباشر الآن</option>
+                    <option value="3" selected="@(statusFilter == "3")">مكتملة</option>
+                    <option value="4" selected="@(statusFilter == "4")">ملغية</option>
+                    <option value="5" selected="@(statusFilter == "5")">تسجيل</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">من تاريخ</label>
+                <input type="date" name="dateFrom" class="form-control" value="@dateFrom" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">إلى تاريخ</label>
+                <input type="date" name="dateTo" class="form-control" value="@dateTo" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">&nbsp;</label>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> تصفية</button>
+                    <a asp-action="Index" asp-route-courseId="@course?.Id" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-x-circle"></i> إلغاء
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (sessions.Any())
+{
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-3">العنوان</th>
+                            <th>التاريخ والوقت</th>
+                            <th>المدة</th>
+                            <th>الحالة</th>
+                            <th>الحضور</th>
+                            <th class="pe-3">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var session in sessions)
+                        {
+                            var statusClass = session.Status switch
+                            {
+                                LiveSessionStatus.Scheduled => "bg-warning text-dark",
+                                LiveSessionStatus.Live => "bg-danger",
+                                LiveSessionStatus.Completed => "bg-success",
+                                LiveSessionStatus.Cancelled => "bg-secondary",
+                                LiveSessionStatus.Recording => "bg-info text-dark",
+                                _ => "bg-secondary"
+                            };
+                            var statusText = session.Status switch
+                            {
+                                LiveSessionStatus.Scheduled => "مجدولة",
+                                LiveSessionStatus.Live => "مباشر الآن",
+                                LiveSessionStatus.Completed => "مكتملة",
+                                LiveSessionStatus.Cancelled => "ملغية",
+                                LiveSessionStatus.Recording => "تسجيل",
+                                _ => ""
+                            };
+                            var duration = session.ScheduledEndTime - session.ScheduledStartTime;
+                            var isUpcoming = session.Status == LiveSessionStatus.Scheduled && session.ScheduledStartTime > DateTime.UtcNow;
+                            var isLive = session.Status == LiveSessionStatus.Live;
+                            var attendeeCount = session.Attendances?.Count ?? 0;
+                        <tr class="@(isLive ? "table-danger" : "")">
+                            <td class="ps-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-camera-video text-primary"></i>
+                                    <div>
+                                        <span class="fw-semibold small">@session.Title</span>
+                                        @if (session.IsRecorded)
+                                        {
+                                            <span class="badge bg-info rounded-pill small ms-1">تسجيل</span>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="small">
+                                    <div>@session.ScheduledStartTime.ToString("dd/MM/yyyy")</div>
+                                    <div class="text-muted">@session.ScheduledStartTime.ToString("hh:mm tt") - @session.ScheduledEndTime.ToString("hh:mm tt")</div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="small">
+                                    @if (duration.Hours > 0)
+                                    {
+                                        @($"{duration.Hours}:{duration.Minutes:D2} ساعة")
+                                    }
+                                    else
+                                    {
+                                        @($"{duration.Minutes} دقيقة")
+                                    }
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge @statusClass rounded-pill">@statusText</span>
+                                @if (isUpcoming)
+                                {
+                                    <small class="d-block text-muted mt-1">
+                                        @{
+                                            var diff = session.ScheduledStartTime - DateTime.UtcNow;
+                                        }
+                                        بعد @(diff.Days > 0 ? $"{diff.Days} ي" : "") @(diff.Hours > 0 ? $"{diff.Hours} س" : "") @(diff.Minutes > 0 ? $"{diff.Minutes} د" : "")
+                                    </small>
+                                }
+                            </td>
+                            <td>
+                                <span class="small">@attendeeCount</span>
+                                @if (session.MaxAttendees > 0)
+                                {
+                                    <small class="text-muted"> / @session.MaxAttendees</small>
+                                }
+                            </td>
+                            <td class="pe-3">
+                                <div class="d-flex gap-1 flex-wrap">
+                                    <a asp-action="Edit" asp-route-id="@session.Id" class="btn btn-sm btn-outline-primary rounded-pill" title="تعديل">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    @if (isUpcoming || session.Status == LiveSessionStatus.Scheduled)
+                                    {
+                                        <form method="post" asp-action="Start" asp-route-id="@session.Id" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-success rounded-pill" title="بدء الجلسة"
+                                                    onclick="return confirm('بدء الجلسة الآن؟')">
+                                                <i class="bi bi-play-fill"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                     @if (isLive && session.IsNative)
+                                     {
+                                         <a asp-action="Join" asp-route-id="@session.Id" class="btn btn-sm btn-success rounded-pill" title="الدخول للبث">
+                                             <i class="bi bi-camera-video-fill"></i>
+                                         </a>
+                                         <form method="post" asp-action="End" asp-route-id="@session.Id" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-warning rounded-pill" title="إنهاء الجلسة"
+                                                    onclick="return confirm('إنهاء الجلسة؟')">
+                                                <i class="bi bi-stop-fill"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                    @if (session.Status == LiveSessionStatus.Completed || session.Status == LiveSessionStatus.Live)
+                                    {
+                                        <a asp-action="RecordAttendance" asp-route-id="@session.Id" class="btn btn-sm btn-outline-info rounded-pill" title="تسجيل الحضور">
+                                            <i class="bi bi-clipboard-check"></i>
+                                        </a>
+                                    }
+                                    @if (!string.IsNullOrEmpty(session.MeetingUrl))
+                                    {
+                                        <a href="@session.MeetingUrl" target="_blank" class="btn btn-sm btn-outline-success rounded-pill" title="فتح رابط الجلسة">
+                                            <i class="bi bi-box-arrow-up-right"></i>
+                                        </a>
+                                    }
+                                    <form method="post" asp-action="Delete" asp-route-id="@session.Id" class="d-inline"
+                                          onsubmit="return confirm('حذف هذه الجلسة؟')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="حذف">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-camera-video fs-1 d-block mb-3"></i>
+        <h5>لا توجد جلسات مباشرة</h5>
+        <p>لم يتم جدولة أي جلسات مباشرة لهذه الدورة بعد</p>
+        <a asp-action="Create" asp-route-courseId="@course?.Id" class="btn btn-primary">
+            <i class="bi bi-plus-lg ms-1"></i>جدولة جلسة جديدة
+        </a>
+    </div>
+}
+
+<style>
+    .table > :not(caption) > * > * { vertical-align: middle; }
+</style>

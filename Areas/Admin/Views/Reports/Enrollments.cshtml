@@ -1,0 +1,151 @@
+@{
+    ViewData["Title"] = "تقرير التسجيلات";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">تقرير التسجيلات</h1>
+    <div class="d-flex gap-2">
+        <a asp-action="ExportEnrollments" class="btn btn-success">
+            <i class="bi bi-file-earmark-excel"></i> تصدير
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-right"></i> عودة للتقارير
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <small class="text-muted">الإجمالي</small>
+            <h3 class="fw-bold mb-0 text-primary">@ViewBag.TotalEnrollments</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <small class="text-muted">نشطة</small>
+            <h3 class="fw-bold mb-0 text-success">@ViewBag.ActiveEnrollments</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <small class="text-muted">مكتملة</small>
+            <h3 class="fw-bold mb-0 text-info">@ViewBag.CompletedEnrollments</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <small class="text-muted">ملغية</small>
+            <h3 class="fw-bold mb-0 text-danger">@ViewBag.CancelledEnrollments</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">التسجيلات حسب الكورس</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>الكورس</th>
+                                <th>عدد التسجيلات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.EnrollmentsByCourse != null && ViewBag.EnrollmentsByCourse.Count > 0)
+                            {
+                                foreach (var item in ViewBag.EnrollmentsByCourse)
+                                {
+                                    <tr>
+                                        <td class="fw-medium">@item.CourseTitle</td>
+                                        <td>
+                                            <span class="badge bg-info bg-opacity-10 text-info">@item.Count</span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="2" class="text-center py-4 text-muted">لا توجد بيانات</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">التسجيلات حسب التصنيف</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>التصنيف</th>
+                                <th>عدد التسجيلات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.EnrollmentsByCategory != null && ViewBag.EnrollmentsByCategory.Count > 0)
+                            {
+                                foreach (var item in ViewBag.EnrollmentsByCategory)
+                                {
+                                    <tr>
+                                        <td class="fw-medium">@item.CategoryName</td>
+                                        <td>
+                                            <span class="badge bg-success bg-opacity-10 text-success">@item.Count</span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="2" class="text-center py-4 text-muted">لا توجد بيانات</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 py-3">
+        <h5 class="mb-0 fw-bold">اتجاه التسجيلات الشهرية</h5>
+    </div>
+    <div class="card-body">
+        @{
+            var months = new[] { "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر" };
+            var currentMonth = DateTime.UtcNow.Month;
+            var trend = ViewBag.MonthlyTrend as List<dynamic> ?? new List<dynamic>();
+            var maxTrend = trend.Any() ? trend.Max(t => (int)t.Count) : 1;
+        }
+        <div class="d-flex align-items-end gap-2" style="height: 220px;">
+            @for (int m = 0; m < 6; m++)
+            {
+                var monthIndex = (currentMonth - 6 + m + 12) % 12;
+                var t = trend.FirstOrDefault(r => r.Month == monthIndex + 1);
+                var count = t != null ? (int)t.Count : 0;
+                var height = maxTrend > 0 ? (count * 200 / maxTrend) : 0;
+                <div class="d-flex flex-column align-items-center flex-fill">
+                    <small class="text-muted mb-1">@count</small>
+                    <div class="bar rounded-top bg-info" style="height: @(height)px; width: 100%; min-width: 30px;"></div>
+                    <small class="text-muted mt-1">@months[monthIndex].Substring(0, 3)</small>
+                </div>
+            }
+        </div>
+    </div>
+</div>

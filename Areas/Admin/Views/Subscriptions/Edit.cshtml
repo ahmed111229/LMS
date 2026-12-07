@@ -1,0 +1,122 @@
+@using LMS.Models.Entities
+@{
+    var plan = ViewBag.Plan as dynamic;
+    ViewData["Title"] = $"تعديل: {plan?.Name}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">تعديل خطة الاشتراك</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-right"></i> عودة
+    </a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form method="post" asp-action="Edit" asp-route-id="@plan?.Id">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@plan?.Id">
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="form-label">الاسم (عربي) <span class="text-danger">*</span></label>
+                    <input type="text" name="Name" class="form-control" value="@plan?.Name" required maxlength="100">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">الاسم (إنجليزي)</label>
+                    <input type="text" name="NameEn" class="form-control" value="@plan?.NameEn" dir="ltr" maxlength="100">
+                </div>
+                <div class="col-12">
+                    <label class="form-label">الوصف</label>
+                    <textarea name="Description" class="form-control" rows="3" maxlength="500">@plan?.Description</textarea>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">السعر الشهري <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <input type="number" name="MonthlyPrice" class="form-control" step="0.01" min="0" value="@plan?.MonthlyPrice" required>
+                        <span class="input-group-text">ج.م</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">السعر السنوي</label>
+                    <div class="input-group">
+                        <input type="number" name="YearlyPrice" class="form-control" step="0.01" min="0" value="@plan?.YearlyPrice">
+                        <span class="input-group-text">ج.م</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">مدة الاشتراك (أيام)</label>
+                    <input type="number" name="DurationDays" class="form-control" value="@(plan?.DurationDays ?? 30)" min="1">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">النوع <span class="text-danger">*</span></label>
+                    <select name="Type" class="form-select" required>
+                        <option value="">اختر النوع</option>
+                        <option value="Monthly" selected="@(plan?.Type == "Monthly")">شهري</option>
+                        <option value="Yearly" selected="@(plan?.Type == "Yearly")">سنوي</option>
+                        <option value="Lifetime" selected="@(plan?.Type == "Lifetime")">مدى الحياة</option>
+                        <option value="Custom" selected="@(plan?.Type == "Custom")">مخصص</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">الحد الأقصى للدورات</label>
+                    <input type="number" name="MaxCourses" class="form-control" value="@(plan?.MaxCourses ?? 0)" min="0">
+                    <small class="text-muted">0 يعني غير محدود</small>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">مستوى الدعم المميز (0-3)</label>
+                    <input type="number" name="PrioritySupport" class="form-control" value="@(plan?.PrioritySupport ?? 0)" min="0" max="3">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">ترتيب العرض</label>
+                    <input type="number" name="DisplayOrder" class="form-control" value="@(plan?.DisplayOrder ?? 0)" min="0">
+                </div>
+                <div class="col-12">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input type="checkbox" name="IncludesLiveSessions" class="form-check-input" value="true" @(plan?.IncludesLiveSessions == true ? "checked" : "") id="includesLiveSessions">
+                                <label class="form-check-label" for="includesLiveSessions">جلسات مباشرة</label>
+                                <input type="hidden" name="IncludesLiveSessions" value="false">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input type="checkbox" name="IncludesCertificates" class="form-check-input" value="true" @(plan?.IncludesCertificates == true ? "checked" : "") id="includesCertificates">
+                                <label class="form-check-label" for="includesCertificates">شهادات إتمام</label>
+                                <input type="hidden" name="IncludesCertificates" value="false">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input type="checkbox" name="IncludesDownloads" class="form-check-input" value="true" @(plan?.IncludesDownloads == true ? "checked" : "") id="includesDownloads">
+                                <label class="form-check-label" for="includesDownloads">تحميل المواد</label>
+                                <input type="hidden" name="IncludesDownloads" value="false">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input type="checkbox" name="IsActive" class="form-check-input" value="true" @(plan?.IsActive == true ? "checked" : "") id="isActive">
+                                <label class="form-check-label" for="isActive">نشط</label>
+                                <input type="hidden" name="IsActive" value="false">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+            <div class="d-flex gap-2 justify-content-end">
+                <a asp-action="Index" class="btn btn-secondary">إلغاء</a>
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-save"></i> حفظ التغييرات
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

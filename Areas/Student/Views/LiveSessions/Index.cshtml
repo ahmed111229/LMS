@@ -1,0 +1,162 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "الجلسات المباشرة";
+    var upcoming = ViewBag.Upcoming as List<LiveSession> ?? new();
+    var past = ViewBag.Past as List<LiveSession> ?? new();
+    var liveNow = ViewBag.LiveNow as List<LiveSession> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 fw-bold mb-0"><i class="bi bi-camera-video ms-2"></i>الجلسات المباشرة</h1>
+</div>
+
+@if (liveNow.Count > 0)
+{
+    <div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+        <i class="bi bi-broadcast fs-4 ms-3"></i>
+        <div class="flex-grow-1">
+            <strong>بث مباشر الآن</strong> — @liveNow.Count جلسة جارية
+        </div>
+    </div>
+    <div class="row g-3 mb-4">
+        @foreach (var session in liveNow)
+        {
+            <div class="col-md-6">
+                <div class="card border-danger shadow-sm rounded-3 h-100" style="border-width:2px!important">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="fw-bold mb-0 text-danger">@session.Title</h5>
+                            <span class="badge bg-danger rounded-pill"><i class="bi bi-broadcast"></i> مباشر</span>
+                        </div>
+                        <p class="small text-muted mb-2"><i class="bi bi-book ms-1"></i>@session.Course?.Title</p>
+                        <p class="small text-muted mb-3">
+                            <i class="bi bi-calendar ms-1"></i> @session.ScheduledStartTime.ToString("dd MMMM yyyy")
+                        </p>
+                        @if (session.IsNative)
+                        {
+                            <a asp-action="Join" asp-route-id="@session.Id" class="btn btn-danger btn-sm rounded-3">
+                                <i class="bi bi-camera-video-fill ms-1"></i> دخول البث
+                            </a>
+                        }
+                        else if (!string.IsNullOrEmpty(session.MeetingUrl))
+                        {
+                            <a href="@session.MeetingUrl" target="_blank" class="btn btn-danger btn-sm rounded-3">
+                                <i class="bi bi-camera-video-fill ms-1"></i> انضمام
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<ul class="nav nav-tabs mb-4" id="sessionsTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active fw-semibold" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab">
+            <i class="bi bi-calendar-event ms-1"></i> القادمة (@upcoming.Count)
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button" role="tab">
+            <i class="bi bi-clock-history ms-1"></i> السابقة (@past.Count)
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="sessionsTabContent">
+    <div class="tab-pane fade show active" id="upcoming" role="tabpanel">
+        @if (upcoming.Count > 0)
+        {
+            <div class="row g-3">
+                @foreach (var session in upcoming)
+                {
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm rounded-3 h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="fw-bold mb-0">@session.Title</h5>
+                                    <span class="badge bg-success rounded-pill">قادمة</span>
+                                </div>
+                                <p class="small text-muted mb-2"><i class="bi bi-book ms-1"></i>@session.Course?.Title</p>
+                                <p class="small text-muted mb-3">
+                                    <i class="bi bi-calendar ms-1"></i> @session.ScheduledStartTime.ToString("dd MMMM yyyy")
+                                    <br>
+                                    <i class="bi bi-clock ms-1"></i> @session.ScheduledStartTime.ToString("hh:mm tt") - @session.ScheduledEndTime.ToString("hh:mm tt")
+                                </p>
+                                @if (session.IsNative)
+                                {
+                                    <span class="btn btn-outline-secondary btn-sm rounded-3 disabled">
+                                        <i class="bi bi-camera-video ms-1"></i> البث سيبدأ قريباً
+                                    </span>
+                                }
+                                else if (!string.IsNullOrEmpty(session.MeetingUrl))
+                                {
+                                    <a href="@session.MeetingUrl" target="_blank" class="btn btn-primary btn-sm rounded-3">
+                                        <i class="bi bi-camera-video ms-1"></i> انضمام
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-calendar-check fs-1 d-block mb-2"></i>
+                <p>لا توجد جلسات قادمة</p>
+            </div>
+        }
+    </div>
+
+    <div class="tab-pane fade" id="past" role="tabpanel">
+        @if (past.Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>الجلسة</th>
+                            <th>الدورة</th>
+                            <th>التاريخ</th>
+                            <th>الوقت</th>
+                            <th>التسجيل</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var session in past)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@session.Title</td>
+                                <td>@session.Course?.Title</td>
+                                <td class="small">@session.ScheduledStartTime.ToString("yyyy-MM-dd")</td>
+                                <td class="small">@session.ScheduledStartTime.ToString("hh:mm tt")</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(session.RecordingUrl))
+                                    {
+                                        <a href="@session.RecordingUrl" target="_blank" class="btn btn-outline-primary btn-sm rounded-3">
+                                            <i class="bi bi-play-circle"></i> مشاهدة
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-clock-history fs-1 d-block mb-2"></i>
+                <p>لا توجد جلسات سابقة</p>
+            </div>
+        }
+    </div>
+</div>

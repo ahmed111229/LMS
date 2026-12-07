@@ -1,0 +1,70 @@
+@{
+    ViewData["Title"] = "إنشاء مستخدم جديد";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">إنشاء مستخدم جديد</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-right"></i> عودة
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form method="post" asp-action="Create" class="needs-validation">
+            @Html.AntiForgeryToken()
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="form-label">الاسم الأول <span class="text-danger">*</span></label>
+                    <input type="text" name="firstName" class="form-control" required maxlength="100">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">الاسم الأخير <span class="text-danger">*</span></label>
+                    <input type="text" name="lastName" class="form-control" required maxlength="100">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">البريد الإلكتروني <span class="text-danger">*</span></label>
+                    <input type="email" name="email" class="form-control" required dir="ltr">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">رقم الهاتف</label>
+                    <input type="tel" name="phoneNumber" class="form-control" dir="ltr">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">كلمة المرور <span class="text-danger">*</span></label>
+                    <input type="password" name="password" class="form-control" required minlength="6">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">تأكيد كلمة المرور <span class="text-danger">*</span></label>
+                    <input type="password" name="confirmPassword" class="form-control" required minlength="6">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">الدور <span class="text-danger">*</span></label>
+                    <select name="role" class="form-select" required>
+                        <option value="">اختر الدور</option>
+                        <option value="Admin">مدير النظام</option>
+                        <option value="Instructor">مدرب</option>
+                        <option value="CourseSupervisor">مشرف دورة</option>
+                        <option value="Student" selected>طالب</option>
+                    </select>
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input type="checkbox" name="isActive" class="form-check-input" value="true" checked id="isActive">
+                        <label class="form-check-label" for="isActive">المستخدم نشط</label>
+                        <input type="hidden" name="isActive" value="false">
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+            <div class="d-flex gap-2 justify-content-end">
+                <a asp-action="Index" class="btn btn-secondary">إلغاء</a>
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-lg"></i> إنشاء المستخدم
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

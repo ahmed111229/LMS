@@ -1,0 +1,51 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "رفع ملف جديد";
+    var courses = ViewBag.Courses as List<Course> ?? new();
+    var materialTypes = ViewBag.MaterialTypes as List<SelectListItem> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="bi bi-upload ms-2"></i>رفع ملف جديد</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-right"></i> عودة</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <form method="post" asp-action="Create" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="form-label">الدورة <span class="text-danger">*</span></label>
+                    <select name="courseId" class="form-select" required>
+                        <option value="">اختر دورة</option>
+                        @foreach (var c in courses)
+                        {
+                            <option value="@c.Id">@c.Title</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">العنوان <span class="text-danger">*</span></label>
+                    <input type="text" name="title" class="form-control" required maxlength="200" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">النوع <span class="text-danger">*</span></label>
+                    <select name="materialType" class="form-select" required>
+                        @foreach (var t in materialTypes)
+                        {
+                            <option value="@t.Value">@t.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">الملف <span class="text-danger">*</span></label>
+                    <input type="file" name="file" class="form-control" required />
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary rounded-3"><i class="bi bi-upload ms-1"></i> رفع الملف</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

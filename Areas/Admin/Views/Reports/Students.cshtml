@@ -1,0 +1,137 @@
+@{
+    ViewData["Title"] = "تقرير الطلاب";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">تقرير الطلاب</h1>
+    <div class="d-flex gap-2">
+        <a asp-action="ExportStudents" class="btn btn-success">
+            <i class="bi bi-file-earmark-excel"></i> تصدير
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-right"></i> عودة للتقارير
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <small class="text-muted">إجمالي الطلاب</small>
+            <h3 class="fw-bold mb-0 text-primary">@ViewBag.TotalStudents</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <small class="text-muted">الطلاب النشطين</small>
+            <h3 class="fw-bold mb-0 text-success">@ViewBag.ActiveStudents</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <small class="text-muted">جدد هذا الشهر</small>
+            <h3 class="fw-bold mb-0 text-info">@ViewBag.NewStudentsThisMonth</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">الطلاب حسب الكورس</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>الكورس</th>
+                                <th>مسجل</th>
+                                <th>مكتمل</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.StudentsByCourse != null && ViewBag.StudentsByCourse.Count > 0)
+                            {
+                                foreach (var item in ViewBag.StudentsByCourse)
+                                {
+                                    <tr>
+                                        <td class="fw-medium">@item.CourseTitle</td>
+                                        <td>
+                                            <span class="badge bg-info bg-opacity-10 text-info">@item.EnrolledCount</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-success bg-opacity-10 text-success">@item.CompletedCount</span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-4 text-muted">لا توجد بيانات</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">نشاط الطلاب</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>الطالب</th>
+                                <th>آخر نشاط</th>
+                                <th>التسجيلات</th>
+                                <th>التقدم</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.StudentActivity != null && ViewBag.StudentActivity.Count > 0)
+                            {
+                                foreach (var item in ViewBag.StudentActivity)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <i class="bi bi-person-circle text-muted"></i>
+                                                <span class="fw-medium">@item.StudentName</span>
+                                            </div>
+                                        </td>
+                                        <td class="small text-muted">@item.LastActivity?.ToString("yyyy-MM-dd") ?? "—"</td>
+                                        <td>
+                                            <span class="badge bg-info bg-opacity-10 text-info">@item.EnrollmentsCount</span>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <div class="progress flex-grow-1" style="height: 4px;">
+                                                    <div class="progress-bar bg-success" style="width: @item.AverageProgress%"></div>
+                                                </div>
+                                                <small class="text-muted" style="min-width: 30px;">@item.AverageProgress%</small>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 text-muted">لا توجد بيانات</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

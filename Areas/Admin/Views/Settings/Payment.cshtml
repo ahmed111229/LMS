@@ -1,0 +1,110 @@
+@model PaymentSettings
+@{
+    ViewBag.Title = "إعدادات الدفع";
+}
+
+<div class="container-fluid py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index")">الإعدادات</a></li>
+            <li class="breadcrumb-item active">إعدادات الدفع</li>
+        </ol>
+    </nav>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle ms-1"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle ms-1"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0"><i class="bi bi-wallet2 ms-2 text-primary"></i>المحافظ الإلكترونية</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" asp-action="Payment">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Instapay - رقم الحساب</label>
+                            <input type="text" class="form-control" name="InstapayAccount" value="@Model.InstapayAccount" placeholder="رقم الهاتف المرتبط بـ Instapay" />
+                            <div class="form-text">سيظهر للطلاب عند اختيار طريقة الدفع عبر Instapay</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Instapay - اسم الحساب</label>
+                            <input type="text" class="form-control" name="InstapayAccountName" value="@Model.InstapayAccountName" />
+                        </div>
+                        <hr />
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Vodafone Cash - رقم المحفظة</label>
+                            <input type="text" class="form-control" name="VodafoneCashPhone" value="@Model.VodafoneCashPhone" />
+                        </div>
+                        <hr />
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Fawry - كود التاجر</label>
+                            <input type="text" class="form-control" name="FawryMerchantCode" value="@Model.FawryMerchantCode" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Fawry - مفتاح الأمان</label>
+                            <input type="password" class="form-control" name="FawrySecurityKey" />
+                            <div class="form-text">اتركه فارغاً للإبقاء على القيمة الحالية</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2 ms-1"></i>حفظ</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0"><i class="bi bi-credit-card ms-2 text-success"></i>الدفع الإلكتروني</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" asp-action="Payment">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Paymob - API Key</label>
+                            <input type="password" class="form-control" name="PaymobApiKey" />
+                            <div class="form-text">اتركه فارغاً للإبقاء على القيمة الحالية</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Paymob - Iframe ID</label>
+                            <input type="text" class="form-control" name="PaymobIframeId" value="@Model.PaymobIframeId" />
+                        </div>
+                        <hr />
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Stripe - Publishable Key</label>
+                            <input type="text" class="form-control" name="StripePublishableKey" value="@Model.StripePublishableKey" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Stripe - Secret Key</label>
+                            <input type="password" class="form-control" name="StripeSecretKey" />
+                            <div class="form-text">اتركه فارغاً للإبقاء على القيمة الحالية</div>
+                        </div>
+                        <hr />
+                        <h6 class="mb-3">العمولات</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">عمولة المنصة (%)</label>
+                                <input type="number" class="form-control" name="PlatformFee" value="@Model.PlatformFee" step="0.5" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">الحد الأدنى للسحب (ج.م)</label>
+                                <input type="number" class="form-control" name="MinWithdrawal" value="@Model.MinWithdrawal" />
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary px-4 mt-3"><i class="bi bi-check2 ms-1"></i>حفظ</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

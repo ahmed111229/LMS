@@ -1,0 +1,139 @@
+@using LMS.Models.Entities
+@{
+    var exam = ViewBag.Exam as Exam;
+    if (exam == null) { return; }
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">@exam.Title</h1>
+    <div class="d-flex gap-2">
+        <a asp-action="ManageQuestions" asp-route-examId="@exam.Id" class="btn btn-primary">
+            <i class="bi bi-list-check ms-1"></i> إدارة الأسئلة
+        </a>
+        <a asp-action="Edit" asp-route-id="@exam.Id" class="btn btn-outline-info">
+            <i class="bi bi-pencil ms-1"></i> تعديل
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-right"></i> العودة</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">الدورة</div>
+            <div class="fw-bold">@exam.Course!.Title</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">المدرب</div>
+            <div class="fw-bold">@exam.Course?.Instructor?.User?.FullName ?? ""</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">عدد الأسئلة</div>
+            <div class="fw-bold">@exam.Questions.Count</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">الدرجة النهائية</div>
+            <div class="fw-bold">@exam.TotalMarks</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">مدة الاختبار</div>
+            <div class="fw-bold">@exam.DurationMinutes دقيقة</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">درجة النجاح</div>
+            <div class="fw-bold">@exam.PassingScore%</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">إجمالي المحاولات</div>
+            <div class="fw-bold">@ViewBag.TotalAttempts</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">نسبة النجاح</div>
+            <div class="fw-bold">@(ViewBag.TotalAttempts > 0 ? $"{ViewBag.PassedAttempts * 100 / ViewBag.TotalAttempts}%" : "—")</div>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(exam.Description))
+{
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header fw-bold">الوصف</div>
+        <div class="card-body">@exam.Description</div>
+    </div>
+}
+
+@if (exam.Questions.Count > 0)
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-header fw-bold">الأسئلة (@exam.Questions.Count)</div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>السؤال</th>
+                            <th>النوع</th>
+                            <th>الدرجة</th>
+                            <th>الخيارات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var q in exam.Questions.OrderBy(q => q.Order))
+                        {
+                            <tr>
+                                <td>@q.Order</td>
+                                <td>@q.QuestionText</td>
+                                <td>
+                                    <span class="badge bg-secondary">@(q.Type switch
+                                    {
+                                        QuestionType.MultipleChoice => "اختيار متعدد",
+                                        QuestionType.TrueFalse => "صح/خطأ",
+                                        QuestionType.ShortAnswer => "إجابة قصيرة",
+                                        QuestionType.Essay => "مقالي",
+                                        QuestionType.FillInTheBlank => "املأ الفراغ",
+                                        _ => q.Type.ToString()
+                                    })</span>
+                                </td>
+                                <td>@q.Marks</td>
+                                <td class="small">
+                                    @if (q.Options.Count > 0)
+                                    {
+                                        @foreach (var opt in q.Options.OrderBy(o => o.Order))
+                                        {
+                                            <div class="@(opt.IsCorrect ? "text-success fw-bold" : "")">
+                                                @(opt.IsCorrect ? "✓ " : "")@opt.OptionText
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">لا توجد أسئلة لهذا الاختبار</div>
+}

@@ -1,0 +1,308 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "إدارة المدفوعات";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">إدارة المدفوعات</h1>
+    <div>
+        <a asp-action="ExportExcel" asp-route-status="@ViewBag.StatusFilter" asp-route-gateway="@ViewBag.GatewayFilter" asp-route-search="@ViewBag.Search" asp-route-from="@ViewBag.From?.ToString("yyyy-MM-dd")" asp-route-to="@ViewBag.To?.ToString("yyyy-MM-dd")" class="btn btn-success">
+            <i class="bi bi-file-earmark-excel"></i> تصدير Excel
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm text-center py-2">
+            <small class="text-muted">إجمالي المبلغ</small>
+            <h5 class="fw-bold mb-0 text-primary">@ViewBag.TotalAmount.ToString("N2") ج.م</h5>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm text-center py-2">
+            <small class="text-muted">مكتملة</small>
+            <h5 class="fw-bold mb-0 text-success">@ViewBag.CompletedCount</h5>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm text-center py-2">
+            <small class="text-muted">معلقة</small>
+            <h5 class="fw-bold mb-0 text-warning">@ViewBag.PendingCount</h5>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm text-center py-2">
+            <small class="text-muted">الإجمالي</small>
+            <h5 class="fw-bold mb-0">@ViewBag.TotalPages صفحة</h5>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small">بحث</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="رقم الدفعة، اسم، بريد..." value="@ViewBag.Search">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">الحالة</label>
+                <select name="status" class="form-select">
+                    <option value="">الكل</option>
+                    <option value="Pending" selected="@(ViewBag.StatusFilter == "Pending")">معلقة</option>
+                    <option value="Processing" selected="@(ViewBag.StatusFilter == "Processing")">قيد المعالجة</option>
+                    <option value="Completed" selected="@(ViewBag.StatusFilter == "Completed")">مكتملة</option>
+                    <option value="Failed" selected="@(ViewBag.StatusFilter == "Failed")">فاشلة</option>
+                    <option value="Cancelled" selected="@(ViewBag.StatusFilter == "Cancelled")">ملغية</option>
+                    <option value="Refunded" selected="@(ViewBag.StatusFilter == "Refunded")">مسترجعة</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">البوابة</label>
+                <select name="gateway" class="form-select">
+                    <option value="">الكل</option>
+                    <option value="Manual" selected="@(ViewBag.GatewayFilter == "Manual")">يدوي</option>
+                    <option value="Instapay" selected="@(ViewBag.GatewayFilter == "Instapay")">انستاباي</option>
+                    <option value="VodafoneCash" selected="@(ViewBag.GatewayFilter == "VodafoneCash")">فودافون كاش</option>
+                    <option value="Fawry" selected="@(ViewBag.GatewayFilter == "Fawry")">فوري</option>
+                    <option value="Paymob" selected="@(ViewBag.GatewayFilter == "Paymob")">باي موب</option>
+                    <option value="Stripe" selected="@(ViewBag.GatewayFilter == "Stripe")">سترايب</option>
+                    <option value="PayPal" selected="@(ViewBag.GatewayFilter == "PayPal")">باي بال</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">من تاريخ</label>
+                <input type="date" name="from" class="form-control" value="@ViewBag.From?.ToString("yyyy-MM-dd")">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">إلى تاريخ</label>
+                <input type="date" name="to" class="form-control" value="@ViewBag.To?.ToString("yyyy-MM-dd")">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>رقم الدفعة</th>
+                        <th>المستخدم</th>
+                        <th>المبلغ</th>
+                        <th>صافي المبلغ</th>
+                        <th>طريقة الدفع</th>
+                        <th>البوابة</th>
+                        <th>الحالة</th>
+                        <th>التاريخ</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.Payments != null && ViewBag.Payments.Count > 0)
+                    {
+                        foreach (var payment in ViewBag.Payments)
+                        {
+                            <tr>
+                                <td class="small fw-medium">@payment.PaymentNumber</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <i class="bi bi-person-circle text-muted"></i>
+                                        <span>@payment.User?.FullName</span>
+                                    </div>
+                                </td>
+                                <td>@payment.Amount.ToString("N2")</td>
+                                <td>@payment.NetAmount.ToString("N2")</td>
+                                <td>
+                                    <span class="badge bg-light text-dark">@(payment.Method switch {
+                                        PaymentMethod.Cash => "نقدي",
+                                        PaymentMethod.Card => "بطاقة",
+                                        PaymentMethod.BankTransfer => "تحويل بنكي",
+                                        PaymentMethod.Wallet => "محفظة",
+                                        PaymentMethod.Installment => "تقسيط",
+                                        _ => payment.Method.ToString()
+                                    })</span>
+                                </td>
+                                <td class="small">@(payment.Gateway switch {
+                                    PaymentGateway.Manual => "يدوي",
+                                    PaymentGateway.Instapay => "انستاباي",
+                                    PaymentGateway.VodafoneCash => "فودافون كاش",
+                                    PaymentGateway.Fawry => "فوري",
+                                    PaymentGateway.Paymob => "باي موب",
+                                    PaymentGateway.Stripe => "سترايب",
+                                    PaymentGateway.PayPal => "باي بال",
+                                    _ => payment.Gateway.ToString()
+                                })</td>
+                                <td>
+                                    <span class="badge @(payment.Status switch {
+                                        PaymentStatus.Completed => "bg-success",
+                                        PaymentStatus.Pending => "bg-warning text-dark",
+                                        PaymentStatus.Processing => "bg-info",
+                                        PaymentStatus.Failed => "bg-danger",
+                                        PaymentStatus.Refunded => "bg-secondary",
+                                        PaymentStatus.PartiallyRefunded => "bg-secondary",
+                                        PaymentStatus.Cancelled => "bg-dark",
+                                        PaymentStatus.Expired => "bg-light text-dark",
+                                        _ => "bg-light text-dark"
+                                    })">
+                                        @(payment.Status switch
+                                        {
+                                            PaymentStatus.Pending => "معلقة",
+                                            PaymentStatus.Processing => "قيد المعالجة",
+                                            PaymentStatus.Completed => "مكتملة",
+                                            PaymentStatus.Failed => "فاشلة",
+                                            PaymentStatus.Cancelled => "ملغية",
+                                            PaymentStatus.Refunded => "مسترجعة",
+                                            PaymentStatus.PartiallyRefunded => "مسترجع جزئي",
+                                            PaymentStatus.Expired => "منتهية",
+                                            _ => payment.Status.ToString()
+                                        })
+                                    </span>
+                                </td>
+                                <td class="small text-muted">@payment.CreatedAt.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Details" asp-route-id="@payment.Id" class="btn btn-outline-info" title="تفاصيل">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        @if (payment.Status == PaymentStatus.Pending)
+                                        {
+                                            <form method="post" asp-action="Approve" asp-route-id="@payment.Id" class="d-inline" onsubmit="return confirm('تأكيد هذه الدفعة؟')">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-outline-success" title="تأكيد">
+                                                    <i class="bi bi-check-lg"></i>
+                                                </button>
+                                            </form>
+                                            <button type="button" class="btn btn-outline-danger" title="رفض" data-bs-toggle="modal" data-bs-target="#rejectModal@(payment.Id)">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        }
+                                        @if (payment.Status == PaymentStatus.Completed)
+                                        {
+                                            <button type="button" class="btn btn-outline-secondary" title="استرداد" data-bs-toggle="modal" data-bs-target="#refundModal@(payment.Id)">
+                                                <i class="bi bi-arrow-return-left"></i>
+                                            </button>
+                                        }
+                                        @if (payment.Method == PaymentMethod.Installment)
+                                        {
+                                            <a asp-action="Installments" asp-route-paymentId="@payment.Id" class="btn btn-outline-warning" title="الأقساط">
+                                                <i class="bi bi-layers"></i>
+                                            </a>
+                                        }
+                                    </div>
+
+                                    @if (payment.Status == PaymentStatus.Completed)
+                                    {
+                                        <div class="modal fade" id="refundModal@(payment.Id)" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <form method="post" asp-action="Refund" asp-route-id="@payment.Id">
+                                                        @Html.AntiForgeryToken()
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">استرداد الدفعة</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <div class="mb-3">
+                                                                <label class="form-label">المبلغ المسترد</label>
+                                                                <input type="number" name="amount" class="form-control" step="0.01" max="@payment.NetAmount" value="@payment.NetAmount">
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label">السبب</label>
+                                                                <textarea name="reason" class="form-control" rows="2"></textarea>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                                                            <button type="submit" class="btn btn-danger">تأكيد الاسترداد</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-5 text-muted">
+                                <i class="bi bi-credit-card fs-1 d-block mb-2"></i>
+                                لا توجد مدفوعات
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @if (ViewBag.TotalPages > 1)
+    {
+        <div class="card-footer bg-white border-0">
+            <nav>
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.StatusFilter" asp-route-gateway="@ViewBag.GatewayFilter" asp-route-from="@ViewBag.From?.ToString("yyyy-MM-dd")" asp-route-to="@ViewBag.To?.ToString("yyyy-MM-dd")">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    @for (int p = 1; p <= ViewBag.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == ViewBag.CurrentPage ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.StatusFilter" asp-route-gateway="@ViewBag.GatewayFilter" asp-route-from="@ViewBag.From?.ToString("yyyy-MM-dd")" asp-route-to="@ViewBag.To?.ToString("yyyy-MM-dd")">@p</a>
+                        </li>
+                    }
+                    <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.StatusFilter" asp-route-gateway="@ViewBag.GatewayFilter" asp-route-from="@ViewBag.From?.ToString("yyyy-MM-dd")" asp-route-to="@ViewBag.To?.ToString("yyyy-MM-dd")">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>
+
+@if (ViewBag.Payments != null)
+{
+    foreach (var payment in ViewBag.Payments)
+    {
+        if (payment.Status == PaymentStatus.Pending)
+        {
+            <div class="modal fade" id="rejectModal@(payment.Id)" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form method="post" asp-action="Reject" asp-route-id="@payment.Id">
+                            @Html.AntiForgeryToken()
+                            <div class="modal-header">
+                                <h5 class="modal-title">رفض الدفعة @payment.PaymentNumber</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>هل أنت متأكد من رفض هذه الدفعة بمبلغ <strong>@payment.NetAmount.ToString("N2") ج.م</strong>؟</p>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">سبب الرفض</label>
+                                    <input type="text" name="reason" class="form-control" placeholder="أدخل سبب الرفض..." />
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                                <button type="submit" class="btn btn-danger">رفض الدفعة</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+}

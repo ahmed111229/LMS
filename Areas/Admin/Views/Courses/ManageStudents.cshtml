@@ -1,0 +1,97 @@
+@{
+    var course = ViewBag.Course as LMS.Models.Entities.Course;
+    var availableStudents = ViewBag.AvailableStudents as List<LMS.Models.Entities.StudentProfile> ?? new();
+    var enrolledStudents = ViewBag.EnrolledStudents as List<LMS.Models.Entities.StudentProfile> ?? new();
+    ViewData["Title"] = ViewBag.PageTitle;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">@ViewBag.PageTitle</h1>
+    <a asp-action="Details" asp-route-id="@course!.Id" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> رجوع</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">طلاب مسجلون (@enrolledStudents.Count)</h5>
+            </div>
+            <div class="card-body p-0">
+                @if (enrolledStudents.Any())
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var student in enrolledStudents)
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold">@student.User.FirstName @student.User.LastName</div>
+                                    <small class="text-muted">@student.User.Email</small>
+                                </div>
+                                <form asp-action="RemoveStudent" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="courseId" value="@course.Id" />
+                                    <input type="hidden" name="studentId" value="@student.UserId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('إزالة الطالب من الدورة؟')">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">لا يوجد طلاب مسجلون</div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">إضافة طلاب</h5>
+            </div>
+            <div class="card-body">
+                @if (availableStudents.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>الاسم</th>
+                                    <th>البريد</th>
+                                    <th>الكود</th>
+                                    <th>إجراء</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var student in availableStudents)
+                                {
+                                    <tr>
+                                        <td>@student.User.FirstName @student.User.LastName</td>
+                                        <td>@student.User.Email</td>
+                                        <td><span class="badge bg-light text-dark">@student.StudentCode</span></td>
+                                        <td>
+                                            <form asp-action="AddStudent" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="courseId" value="@course.Id" />
+                                                <input type="hidden" name="studentId" value="@student.UserId" />
+                                                <button type="submit" class="btn btn-sm btn-primary">
+                                                    <i class="bi bi-plus-lg"></i> إضافة
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">جميع الطلاب مسجلون بالفعل</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

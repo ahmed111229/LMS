@@ -1,0 +1,276 @@
+@model LMS.Models.Entities.Course
+@{
+    ViewData["Title"] = $"تعديل: {Model.Title}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">تعديل الدورة</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-right"></i> عودة
+    </a>
+</div>
+
+<form method="post" asp-action="Edit" asp-route-id="@Model.Id" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id">
+    <div asp-validation-summary="All" class="alert alert-danger"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0 fw-bold">معلومات الدورة</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Title" class="form-label">العنوان <span class="text-danger">*</span></label>
+                            <input asp-for="Title" class="form-control" required>
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="TitleEn" class="form-label">العنوان (إنجليزي)</label>
+                            <input asp-for="TitleEn" class="form-control" dir="ltr">
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Code" class="form-label">الكود</label>
+                            <input asp-for="Code" class="form-control" dir="ltr">
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="CategoryId" class="form-label">التصنيف <span class="text-danger">*</span></label>
+                            <select asp-for="CategoryId" class="form-select" asp-items="@(ViewBag.Categories as SelectList)" required>
+                                <option value="">اختر التصنيف</option>
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="InstructorId" class="form-label">المدرب <span class="text-danger">*</span></label>
+                            <select asp-for="InstructorId" class="form-select" asp-items="@(ViewBag.Instructors as SelectList)" id="instructorSelect" required>
+                                <option value="">اختر المدرب</option>
+                            </select>
+                            <span asp-validation-for="InstructorId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">طريقة احتساب الأجر</label>
+                            <select name="instructorPayType" class="form-select" id="payTypeSelect">
+                                <option value="1">بالساعة</option>
+                                <option value="2">بنسبة مئوية</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">قيمة الأجر</label>
+                            <div class="input-group">
+                                <input type="number" name="instructorPayRate" class="form-control" id="payRateInput" step="0.01" min="0" value="0">
+                                <span class="input-group-text pay-unit">ج.م/ساعة</span>
+                            </div>
+                            <small class="text-muted pay-hint">الأجر لكل ساعة</small>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label">الوصف <span class="text-danger">*</span></label>
+                            <textarea asp-for="Description" class="form-control" rows="4" required></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="DescriptionEn" class="form-label">الوصف (إنجليزي)</label>
+                            <textarea asp-for="DescriptionEn" class="form-control" rows="3" dir="ltr"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0 fw-bold">المحتوى والمتطلبات</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="LearningOutcomes" class="form-label">مخرجات التعلم</label>
+                            <textarea asp-for="LearningOutcomes" class="form-control" rows="3" placeholder="كل مخرج في سطر منفصل"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Requirements" class="form-label">المتطلبات</label>
+                            <textarea asp-for="Requirements" class="form-control" rows="3" placeholder="كل متطلب في سطر منفصل"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="TargetAudience" class="form-label">الجمهور المستهدف</label>
+                            <textarea asp-for="TargetAudience" class="form-control" rows="3" placeholder="كل فئة في سطر منفصل"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0 fw-bold">الإعدادات</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="Level" class="form-label">المستوى <span class="text-danger">*</span></label>
+                            <select asp-for="Level" class="form-select" asp-items="@(ViewBag.Levels as SelectList)"></select>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Type" class="form-label">النوع <span class="text-danger">*</span></label>
+                            <select asp-for="Type" class="form-select" asp-items="@(ViewBag.Types as SelectList)"></select>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Status" class="form-label">الحالة</label>
+                            <select asp-for="Status" class="form-select" asp-items="@(ViewBag.Statuses as SelectList)"></select>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Price" class="form-label">السعر <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input asp-for="Price" class="form-control" type="number" step="0.01" min="0">
+                                <span class="input-group-text">ج.م</span>
+                            </div>
+                            <span asp-validation-for="Price" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="DiscountPrice" class="form-label">سعر الخصم</label>
+                            <div class="input-group">
+                                <input asp-for="DiscountPrice" class="form-control" type="number" step="0.01" min="0">
+                                <span class="input-group-text">ج.م</span>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="MaxStudents" class="form-label">الحد الأقصى للطلاب</label>
+                            <input asp-for="MaxStudents" class="form-control" type="number" min="0">
+                            <small class="text-muted">0 يعني غير محدود</small>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input asp-for="HasCertificate" class="form-check-input">
+                                <label asp-for="HasCertificate" class="form-check-label">يوجد شهادة إتمام</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="DurationHours" class="form-label">مدة الدورة (بالساعات)</label>
+                            <input asp-for="DurationHours" class="form-control" type="number" min="0" value="0">
+                            <small class="text-muted">مجموع ساعات محتوى الدورة</small>
+                        </div>
+                        <div class="col-12">
+                            <hr class="my-3" />
+                            <h6 class="fw-bold mb-3"><i class="bi bi-calendar-week me-2"></i>جدول الدورة الأسبوعي</h6>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">أيام الأسبوع</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="ScheduleDays" value="Saturday" id="day_Saturday">
+                                    <label class="form-check-label small" for="day_Saturday">السبت</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="ScheduleDays" value="Sunday" id="day_Sunday">
+                                    <label class="form-check-label small" for="day_Sunday">الأحد</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="ScheduleDays" value="Monday" id="day_Monday">
+                                    <label class="form-check-label small" for="day_Monday">الإثنين</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="ScheduleDays" value="Tuesday" id="day_Tuesday">
+                                    <label class="form-check-label small" for="day_Tuesday">الثلاثاء</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="ScheduleDays" value="Wednesday" id="day_Wednesday">
+                                    <label class="form-check-label small" for="day_Wednesday">الأربعاء</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="ScheduleDays" value="Thursday" id="day_Thursday">
+                                    <label class="form-check-label small" for="day_Thursday">الخميس</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="ScheduleDays" value="Friday" id="day_Friday">
+                                    <label class="form-check-label small" for="day_Friday">الجمعة</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">وقت البداية</label>
+                            <input type="time" name="ScheduleStartTime" class="form-control" value="18:00">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">وقت النهاية</label>
+                            <input type="time" name="ScheduleEndTime" class="form-control" value="20:00">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">مكان/رابط الدورة</label>
+                            <input type="text" name="ScheduleLocation" class="form-control" placeholder="مكان مادي أو رابط Zoom/Meet">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">رابط الاجتماع (اختياري)</label>
+                            <input type="url" name="ScheduleMeetingUrl" class="form-control" placeholder="https://zoom.us/... أو https://meet.google.com/...">
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input asp-for="IsFeatured" class="form-check-input">
+                                <label asp-for="IsFeatured" class="form-check-label">دورة مميزة</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">صورة مصغرة</label>
+                            <input type="file" name="thumbnailFile" class="form-control" accept="image/*">
+                            <small class="text-muted">jpg, png, webp - مقاس 800x450</small>
+                            @if (!string.IsNullOrEmpty(Model.ThumbnailUrl))
+                            {
+                                <div class="mt-2">
+                                    <img src="@Model.ThumbnailUrl" alt="Thumbnail" class="img-thumbnail" style="max-height: 100px;">
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 justify-content-end">
+        <a asp-action="Index" class="btn btn-secondary">إلغاء</a>
+        <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-save"></i> حفظ التغييرات
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        var payData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.InstructorPayData));
+
+        $(document).ready(function () {
+            var currentInstructor = $('#instructorSelect').val();
+            if (currentInstructor && payData && payData[currentInstructor]) {
+                $('#payTypeSelect').val(payData[currentInstructor].PayType);
+                $('#payRateInput').val(payData[currentInstructor].PayRate);
+                updatePayLabels();
+            }
+
+            $('#instructorSelect').change(function () {
+                var id = parseInt($(this).val());
+                if (payData && payData[id]) {
+                    $('#payTypeSelect').val(payData[id].PayType);
+                    $('#payRateInput').val(payData[id].PayRate);
+                    updatePayLabels();
+                }
+            });
+
+            $('#payTypeSelect').change(function () {
+                updatePayLabels();
+            });
+
+            function updatePayLabels() {
+                var type = $('#payTypeSelect').val();
+                if (type == '2') {
+                    $('.pay-unit').text('%');
+                    $('.pay-hint').text('النسبة من إيراد الدورة');
+                } else {
+                    $('.pay-unit').text('ج.م/ساعة');
+                    $('.pay-hint').text('الأجر لكل ساعة');
+                }
+            }
+        });
+    </script>
+}

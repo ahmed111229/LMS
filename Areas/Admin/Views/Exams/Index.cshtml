@@ -1,0 +1,137 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "إدارة الاختبارات";
+    var exams = ViewBag.Exams as List<Exam> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">إدارة الاختبارات</h1>
+    <div class="d-flex gap-2">
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> إضافة اختبار</a>
+        <span class="badge bg-info fs-6 align-self-center">@ViewBag.TotalExams إجمالي</span>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small">بحث</label>
+                <input type="text" name="search" class="form-control" placeholder="عنوان الاختبار أو الدورة..." value="@ViewBag.Search">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">الحالة</label>
+                <select name="status" class="form-select">
+                    <option value="">الكل</option>
+                    <option value="published" selected="@(ViewBag.StatusFilter == "published")">منشور</option>
+                    <option value="draft" selected="@(ViewBag.StatusFilter == "draft")">مسودة</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> تصفية</button>
+            </div>
+            <div class="col-md-2">
+                <a asp-action="Index" class="btn btn-outline-secondary w-100"><i class="bi bi-x-circle"></i> إعادة</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>الاختبار</th>
+                        <th>الدورة</th>
+                        <th>المدرب</th>
+                        <th>النوع</th>
+                        <th>الدرجة</th>
+                        <th>درجة النجاح</th>
+                        <th>عدد المحاولات</th>
+                        <th>الحالة</th>
+                        <th>تاريخ الإنشاء</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (exams.Count > 0)
+                    {
+                        int i = (ViewBag.CurrentPage - 1) * 20 + 1;
+                        foreach (var exam in exams)
+                        {
+                            <tr>
+                                <td>@(i++)</td>
+                                <td class="fw-medium">@exam.Title</td>
+                                <td>@exam.Course!.Title</td>
+                                <td>@exam.Course?.Instructor?.User?.FullName ?? ""</td>
+                                <td>
+                                    <span class="badge bg-secondary">@(exam.Type switch
+                                    {
+                                        ExamType.Quiz => "اختبار قصير",
+                                        ExamType.Midterm => "منتصف الفصل",
+                                        ExamType.Final => "نهائي",
+                                        ExamType.Assignment => "واجب",
+                                        ExamType.Practice => "تدريبي",
+                                        ExamType.Certification => "شهادة",
+                                        _ => exam.Type.ToString()
+                                    })</span>
+                                </td>
+                                <td>@exam.TotalMarks</td>
+                                <td>@exam.PassingScore</td>
+                                <td><span class="badge bg-info">@(exam.MaxAttempts)</span></td>
+                                <td>
+                                    <span class="badge @(exam.IsPublished ? "bg-success" : "bg-warning")">
+                                        @(exam.IsPublished ? "منشور" : "مسودة")
+                                    </span>
+                                </td>
+                                <td class="small text-muted">@exam.CreatedAt.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Details" asp-route-id="@exam.Id" class="btn btn-outline-info" title="تفاصيل">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <form method="post" asp-action="Delete" asp-route-id="@exam.Id" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا الاختبار؟')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger" title="حذف">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="11" class="text-center py-4 text-muted">لا يوجد اختبارات</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.TotalPages > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.StatusFilter">السابق</a>
+            </li>
+            @for (int p = 1; p <= ViewBag.TotalPages; p++)
+            {
+                <li class="page-item @(p == ViewBag.CurrentPage ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.StatusFilter">@p</a>
+                </li>
+            }
+            <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.StatusFilter">التالي</a>
+            </li>
+        </ul>
+    </nav>
+}

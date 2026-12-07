@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="الرئيسية" xml:space="preserve">
+    <value>Accueil</value>
+  </data>
+  <data name="الكورسات" xml:space="preserve">
+    <value>Cours</value>
+  </data>
+  <data name="من نحن" xml:space="preserve">
+    <value>À propos</value>
+  </data>
+  <data name="اتصل بنا" xml:space="preserve">
+    <value>Nous contacter</value>
+  </data>
+  <data name="جميع الحقوق محفوظة" xml:space="preserve">
+    <value>Tous droits réservés</value>
+  </data>
+  <data name="دخول" xml:space="preserve">
+    <value>Connexion</value>
+  </data>
+  <data name="تسجيل" xml:space="preserve">
+    <value>Inscription</value>
+  </data>
+  <data name="إعدادات الحساب" xml:space="preserve">
+    <value>Paramètres du compte</value>
+  </data>
+  <data name="لوحة الإدارة" xml:space="preserve">
+    <value>Panneau d&#x27;administration</value>
+  </data>
+  <data name="لوحة المدرب" xml:space="preserve">
+    <value>Espace formateur</value>
+  </data>
+  <data name="لوحة الطالب" xml:space="preserve">
+    <value>Espace étudiant</value>
+  </data>
+  <data name="لوحة المشرف" xml:space="preserve">
+    <value>Espace superviseur</value>
+  </data>
+  <data name="لوحة التحكم" xml:space="preserve">
+    <value>Tableau de bord</value>
+  </data>
+  <data name="إدارة الكورسات" xml:space="preserve">
+    <value>Gestion des cours</value>
+  </data>
+  <data name="الجدول الأسبوعي" xml:space="preserve">
+    <value>Emploi du temps</value>
+  </data>
+  <data name="التصنيفات" xml:space="preserve">
+    <value>Catégories</value>
+  </data>
+  <data name="المستخدمين" xml:space="preserve">
+    <value>Utilisateurs</value>
+  </data>
+  <data name="المدربين" xml:space="preserve">
+    <value>Formateurs</value>
+  </data>
+  <data name="المشرفون" xml:space="preserve">
+    <value>Superviseurs</value>
+  </data>
+  <data name="الطلاب" xml:space="preserve">
+    <value>Étudiants</value>
+  </data>
+  <data name="المدفوعات" xml:space="preserve">
+    <value>Paiements</value>
+  </data>
+  <data name="الاشتراكات" xml:space="preserve">
+    <value>Abonnements</value>
+  </data>
+  <data name="الاختبارات" xml:space="preserve">
+    <value>Examens</value>
+  </data>
+  <data name="الواجبات" xml:space="preserve">
+    <value>Devoirs</value>
+  </data>
+  <data name="الحضور" xml:space="preserve">
+    <value>Présence</value>
+  </data>
+  <data name="الشهادات" xml:space="preserve">
+    <value>Certificats</value>
+  </data>
+  <data name="الإعلانات" xml:space="preserve">
+    <value>Annonces</value>
+  </data>
+  <data name="الإعدادات" xml:space="preserve">
+    <value>Paramètres</value>
+  </data>
+  <data name="كورساتي" xml:space="preserve">
+    <value>Mes cours</value>
+  </data>
+  <data name="جميع الكورسات" xml:space="preserve">
+    <value>Tous les cours</value>
+  </data>
+  <data name="الجلسات المباشرة" xml:space="preserve">
+    <value>Sessions en direct</value>
+  </data>
+  <data name="اختباراتي" xml:space="preserve">
+    <value>Mes examens</value>
+  </data>
+  <data name="الأرباح" xml:space="preserve">
+    <value>Gains</value>
+  </data>
+  <data name="التقييمات" xml:space="preserve">
+    <value>Avis</value>
+  </data>
+  <data name="الحضور والغياب" xml:space="preserve">
+    <value>Présence et absences</value>
+  </data>
+  <data name="الإشعارات" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="لا توجد إشعارات جديدة" xml:space="preserve">
+    <value>Aucune nouvelle notification</value>
+  </data>
+  <data name="الملف الشخصي" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="العودة للموقع" xml:space="preserve">
+    <value>Retour au site</value>
+  </data>
+  <data name="تسجيل خروج" xml:space="preserve">
+    <value>Déconnexion</value>
+  </data>
+  <data name="اللغة" xml:space="preserve">
+    <value>Langue</value>
+  </data>
+  <data name="تسجيل الدخول" xml:space="preserve">
+    <value>Se connecter</value>
+  </data>
+  <data name="أهلاً بك مرة أخرى في" xml:space="preserve">
+    <value>Bon retour sur</value>
+  </data>
+  <data name="أدخل بريدك الإلكتروني" xml:space="preserve">
+    <value>Saisissez votre e-mail</value>
+  </data>
+  <data name="أدخل كلمة المرور" xml:space="preserve">
+    <value>Saisissez votre mot de passe</value>
+  </data>
+  <data name="نسيت كلمة المرور؟" xml:space="preserve">
+    <value>Mot de passe oublié ?</value>
+  </data>
+  <data name="ليس لديك حساب؟" xml:space="preserve">
+    <value>Vous n&#x27;avez pas de compte ?</value>
+  </data>
+  <data name="إنشاء حساب جديد" xml:space="preserve">
+    <value>Créer un nouveau compte</value>
+  </data>
+  <data name="أو تسجيل الدخول باستخدام" xml:space="preserve">
+    <value>Ou connectez-vous avec</value>
+  </data>
+  <data name="انضم إلى" xml:space="preserve">
+    <value>Rejoignez</value>
+  </data>
+  <data name="وابدأ رحلتك التعليمية" xml:space="preserve">
+    <value>et commencez votre parcours d&#x27;apprentissage</value>
+  </data>
+  <data name="الاسم الأول" xml:space="preserve">
+    <value>Prénom</value>
+  </data>
+  <data name="الاسم الأخير" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="أدخل رقم هاتفك" xml:space="preserve">
+    <value>Saisissez votre numéro de téléphone</value>
+  </data>
+  <data name="أعد إدخال كلمة المرور" xml:space="preserve">
+    <value>Confirmez le mot de passe</value>
+  </data>
+  <data name="أوافق على" xml:space="preserve">
+    <value>J&#x27;accepte les</value>
+  </data>
+  <data name="الشروط والأحكام" xml:space="preserve">
+    <value>Conditions générales</value>
+  </data>
+  <data name="إنشاء الحساب" xml:space="preserve">
+    <value>Créer le compte</value>
+  </data>
+  <data name="لديك حساب بالفعل؟" xml:space="preserve">
+    <value>Vous avez déjà un compte ?</value>
+  </data>
+  <data name="البريد الإلكتروني" xml:space="preserve">
+    <value>E-mail</value>
+  </data>
+  <data name="كلمة المرور" xml:space="preserve">
+    <value>Mot de passe</value>
+  </data>
+  <data name="تذكرني" xml:space="preserve">
+    <value>Se souvenir de moi</value>
+  </data>
+  <data name="رقم الهاتف" xml:space="preserve">
+    <value>Numéro de téléphone</value>
+  </data>
+  <data name="تأكيد كلمة المرور" xml:space="preserve">
+    <value>Confirmer le mot de passe</value>
+  </data>
+  <data name="طور مهاراتك وتعلم أحدث المهارات مع نخبة من المحاضرين المعتمدين" xml:space="preserve">
+    <value>Développez vos compétences avec des experts certifiés</value>
+  </data>
+  <data name="ابحث عن كورس..." xml:space="preserve">
+    <value>Rechercher un cours...</value>
+  </data>
+  <data name="بحث" xml:space="preserve">
+    <value>Rechercher</value>
+  </data>
+  <data name="ابدأ التعلم الآن" xml:space="preserve">
+    <value>Commencez à apprendre</value>
+  </data>
+  <data name="تصفح الكورسات" xml:space="preserve">
+    <value>Parcourir les cours</value>
+  </data>
+  <data name="عدد الطلاب المسجلين" xml:space="preserve">
+    <value>Étudiants inscrits</value>
+  </data>
+  <data name="إجمالي الكورسات" xml:space="preserve">
+    <value>Total des cours</value>
+  </data>
+  <data name="المحاضرين المعتمدين" xml:space="preserve">
+    <value>Formateurs certifiés</value>
+  </data>
+  <data name="الكورسات المميزة" xml:space="preserve">
+    <value>Cours en vedette</value>
+  </data>
+  <data name="اختر من بين أفضل الكورسات المتاحة" xml:space="preserve">
+    <value>Choisissez parmi les meilleurs cours disponibles</value>
+  </data>
+  <data name="خصم" xml:space="preserve">
+    <value>Remise</value>
+  </data>
+  <data name="ر.س" xml:space="preserve">
+    <value>SAR</value>
+  </data>
+  <data name="مجاني" xml:space="preserve">
+    <value>Gratuit</value>
+  </data>
+  <data name="عرض التفاصيل" xml:space="preserve">
+    <value>Voir les détails</value>
+  </data>
+  <data name="لا توجد كورسات مميزة حالياً" xml:space="preserve">
+    <value>Aucun cours en vedette pour le moment</value>
+  </data>
+  <data name="استعرض الكورسات حسب التصنيف" xml:space="preserve">
+    <value>Parcourez les cours par catégorie</value>
+  </data>
+  <data name="كورس" xml:space="preserve">
+    <value>cours</value>
+  </data>
+  <data name="لا توجد تصنيفات متاحة حالياً" xml:space="preserve">
+    <value>Aucune catégorie disponible pour le moment</value>
+  </data>
+  <data name="انضم إلينا اليوم" xml:space="preserve">
+    <value>Rejoignez-nous aujourd&#x27;hui</value>
+  </data>
+  <data name="ابدأ رحلتك التعليمية الآن واستفد من آلاف الكورسات المتميزة" xml:space="preserve">
+    <value>Commencez votre parcours d&#x27;apprentissage et profitez de milliers de cours</value>
+  </data>
+  <data name="سجل الآن مجاناً" xml:space="preserve">
+    <value>Inscrivez-vous gratuitement</value>
+  </data>
+  <data name="نحن منصة تعليمية رقمية تهدف إلى تمكين المتعلمين في العالم العربي من خلال توفير كورسات عالية الجودة في مختلف المجالات" xml:space="preserve">
+    <value>Nous sommes une plateforme d&#x27;apprentissage numérique qui accompagne les apprenants du monde arabe avec des cours de qualité</value>
+  </data>
+  <data name="رسالتنا" xml:space="preserve">
+    <value>Notre mission</value>
+  </data>
+  <data name="تقديم تعليم رقمي متميز ومتاح للجميع، يساهم في تطوير المهارات وبناء الكفاءات اللازمة لسوق العمل، من خلال محتوى تعليمي تفاعلي يقدمه نخبة من الخبراء والمتخصصين." xml:space="preserve">
+    <value>Offrir une education numerique accessible a tous, developper les competences du marche du travail grace a des contenus interactifs proposes par des experts.</value>
+  </data>
+  <data name="رؤيتنا" xml:space="preserve">
+    <value>Notre vision</value>
+  </data>
+  <data name="أن نكون المنصة الرقمية الأولى في العالم العربي للتعليم عن بعد، ونحدث نقلة نوعية في طريقة اكتساب المعرفة وتطوير المهارات." xml:space="preserve">
+    <value>Etre la premiere plateforme numerique d&#x27;enseignement a distance dans le monde arabe et transformer l&#x27;acquisition des connaissances.</value>
+  </data>
+  <data name="قيمنا" xml:space="preserve">
+    <value>Nos valeurs</value>
+  </data>
+  <data name="الجودة" xml:space="preserve">
+    <value>Qualité</value>
+  </data>
+  <data name="نلتزم بتقديم أفضل محتوى تعليمي وفق أعلى معايير الجودة العالمية" xml:space="preserve">
+    <value>Nous respectons les normes de qualite les plus elevees</value>
+  </data>
+  <data name="الابتكار" xml:space="preserve">
+    <value>Innovation</value>
+  </data>
+  <data name="نسعى دائماً لتطوير أساليب التعليم واعتماد أحدث التقنيات التعليمية" xml:space="preserve">
+    <value>Nous ameliorons constantement nos methodes et adoptons les dernieres technologies</value>
+  </data>
+  <data name="المجتمع" xml:space="preserve">
+    <value>Communauté</value>
+  </data>
+  <data name="نبني مجتمعاً تعليمياً متفاعلاً يدعم التعلم المستمر وتبادل المعرفة" xml:space="preserve">
+    <value>Nous construisons une communaute engagee qui soutient l&#x27;apprentissage continu</value>
+  </data>
+  <data name="طالب مسجل" xml:space="preserve">
+    <value>Étudiant inscrit</value>
+  </data>
+  <data name="كورس متاح" xml:space="preserve">
+    <value>Cours disponible</value>
+  </data>
+  <data name="محاضر معتمد" xml:space="preserve">
+    <value>Formateur certifié</value>
+  </data>
+  <data name="تخصص علمي" xml:space="preserve">
+    <value>Spécialité académique</value>
+  </data>
+  <data name="فريقنا" xml:space="preserve">
+    <value>Notre équipe</value>
+  </data>
+  <data name="نخبة من المحاضرين والخبراء في مختلف المجالات" xml:space="preserve">
+    <value>Une equipe de formateurs et experts dans de nombreux domaines</value>
+  </data>
+  <data name="المدير التنفيذي" xml:space="preserve">
+    <value>Directeur général</value>
+  </data>
+  <data name="مديرة التعليم" xml:space="preserve">
+    <value>Directrice de l&#x27;enseignement</value>
+  </data>
+  <data name="رئيس قسم التقنية" xml:space="preserve">
+    <value>Responsable technique</value>
+  </data>
+  <data name="مديرة التسويق" xml:space="preserve">
+    <value>Directrice marketing</value>
+  </data>
+  <data name="سياسة الخصوصية" xml:space="preserve">
+    <value>Politique de confidentialité</value>
+  </data>
+  <data name="آخر تحديث:" xml:space="preserve">
+    <value>Dernière mise à jour :</value>
+  </data>
+  <data name="مقدمة" xml:space="preserve">
+    <value>Introduction</value>
+  </data>
+  <data name="نحن في" xml:space="preserve">
+    <value>Nous, au sein de</value>
+  </data>
+  <data name="نلتزم بحماية خصوصية مستخدمينا. توضح سياسة الخصوصية هذه كيفية جمع واستخدام وحماية المعلومات الشخصية التي تقدمها عند استخدام منصتنا." xml:space="preserve">
+    <value>s&#x27;engageons a proteger la vie privee de nos utilisateurs. Cette politique explique comment nous collectons, utilisons et protegeons vos donnees.</value>
+  </data>
+  <data name="المعلومات التي نجمعها" xml:space="preserve">
+    <value>Informations que nous collectons</value>
+  </data>
+  <data name="قد نقوم بجمع الأنواع التالية من المعلومات:" xml:space="preserve">
+    <value>Nous pouvons collecter les types d&#x27;informations suivants :</value>
+  </data>
+  <data name="معلومات التسجيل:" xml:space="preserve">
+    <value>Informations d&#x27;inscription :</value>
+  </data>
+  <data name="الاسم، البريد الإلكتروني، رقم الهاتف، تاريخ الميلاد عند إنشاء حساب" xml:space="preserve">
+    <value>nom, e-mail, telephone et date de naissance lors de la creation du compte</value>
+  </data>
+  <data name="معلومات الملف الشخصي:" xml:space="preserve">
+    <value>Informations du profil :</value>
+  </data>
+  <data name="الصورة الشخصية، السيرة الذاتية، المؤهلات العلمية" xml:space="preserve">
+    <value>photo de profil, biographie et qualifications</value>
+  </data>
+  <data name="معلومات الاستخدام:" xml:space="preserve">
+    <value>Donnees d&#x27;utilisation :</value>
+  </data>
+  <data name="بيانات حول كيفية تفاعلك مع المنصة والكورسات التي تسجل فيها" xml:space="preserve">
+    <value>donnees sur votre interaction avec la plateforme et vos cours</value>
+  </data>
+  <data name="معلومات الدفع:" xml:space="preserve">
+    <value>Informations de paiement :</value>
+  </data>
+  <data name="بيانات الدفع عند شراء الكورسات المدفوعة (يتم معالجتها عبر بوابات دفع آمنة)" xml:space="preserve">
+    <value>donnees de paiement pour les cours payants (traitees via des passerelles securisees)</value>
+  </data>
+  <data name="كيف نستخدم معلوماتك" xml:space="preserve">
+    <value>Comment nous utilisons vos informations</value>
+  </data>
+  <data name="نستخدم المعلومات التي نجمعها للأغراض التالية:" xml:space="preserve">
+    <value>Nous utilisons les informations collectees aux fins suivantes :</value>
+  </data>
+  <data name="تقديم وتحسين خدماتنا التعليمية" xml:space="preserve">
+    <value>Fournir et ameliorer nos services educatifs</value>
+  </data>
+  <data name="تخصيص تجربة التعلم الخاصة بك" xml:space="preserve">
+    <value>Personnaliser votre experience d&#x27;apprentissage</value>
+  </data>
+  <data name="التواصل معك بشأن الكورسات والتحديثات والعروض" xml:space="preserve">
+    <value>Vous contacter au sujet des cours, mises a jour et offres</value>
+  </data>
+  <data name="معالجة المدفوعات ومنح الشهادات" xml:space="preserve">
+    <value>Traiter les paiements et delivrer les certificats</value>
+  </data>
+  <data name="تحسين أداء المنصة وتجربة المستخدم" xml:space="preserve">
+    <value>Ameliorer les performances et l&#x27;experience utilisateur</value>
+  </data>
+  <data name="حماية المعلومات" xml:space="preserve">
+    <value>Securite des informations</value>
+  </data>
+  <data name="نتخذ إجراءات أمنية مناسبة لحماية معلوماتك الشخصية من الوصول غير المصرح به أو التعديل أو الكشف أو الإتلاف. تشمل هذه الإجراءات التشفير وجدران الحماية وإجراءات التحكم في الوصول." xml:space="preserve">
+    <value>Nous prenons des mesures de securite appropriees pour proteger vos informations contre tout acces, alteration ou divulgation non autorises, notamment le chiffrement et les controles d&#x27;acces.</value>
+  </data>
+  <data name="مشاركة المعلومات" xml:space="preserve">
+    <value>Partage des informations</value>
+  </data>
+  <data name="لا نقوم ببيع أو تأجير معلوماتك الشخصية لأطراف ثالثة. قد نشارك معلوماتك مع:" xml:space="preserve">
+    <value>Nous ne vendons ni ne louons vos informations a des tiers. Nous pouvons les partager avec :</value>
+  </data>
+  <data name="مزودي الخدمة الذين يساعدوننا في تشغيل المنصة" xml:space="preserve">
+    <value>Les prestataires qui nous aident a exploiter la plateforme</value>
+  </data>
+  <data name="الجهات التنظيمية إذا تطلب القانون ذلك" xml:space="preserve">
+    <value>Les autorites de regulation si la loi l&#x27;exige</value>
+  </data>
+  <data name="المحاضرين لغرض تقييم الأداء الأكاديمي" xml:space="preserve">
+    <value>Les formateurs pour l&#x27;evaluation academique</value>
+  </data>
+  <data name="حقوقك" xml:space="preserve">
+    <value>Vos droits</value>
+  </data>
+  <data name="لديك الحق في:" xml:space="preserve">
+    <value>Vous avez le droit de :</value>
+  </data>
+  <data name="الوصول إلى معلوماتك الشخصية وتحديثها" xml:space="preserve">
+    <value>Acceder et mettre a jour vos informations</value>
+  </data>
+  <data name="طلب حذف معلوماتك الشخصية" xml:space="preserve">
+    <value>Demander la suppression de vos informations</value>
+  </data>
+  <data name="الاعتراض على معالجة معلوماتك" xml:space="preserve">
+    <value>Vous opposer au traitement de vos informations</value>
+  </data>
+  <data name="سحب الموافقة في أي وقت" xml:space="preserve">
+    <value>Retirer votre consentement a tout moment</value>
+  </data>
+  <data name="ملفات تعريف الارتباط (كوكيز)" xml:space="preserve">
+    <value>Cookies</value>
+  </data>
+  <data name="نستخدم ملفات تعريف الارتباط لتحسين تجربتك على المنصة. يمكنك التحكم في إعدادات الكوكيز من خلال إعدادات المتصفح الخاص بك." xml:space="preserve">
+    <value>Nous utilisons des cookies pour ameliorer votre experience. Vous pouvez les controler via les parametres de votre navigateur.</value>
+  </data>
+  <data name="التعديلات على سياسة الخصوصية" xml:space="preserve">
+    <value>Modifications de cette politique</value>
+  </data>
+  <data name="قد نقوم بتحديث سياسة الخصوصية هذه من وقت لآخر. سنقوم بإشعارك بأي تغييرات جوهرية عبر البريد الإلكتروني أو من خلال إشعار على المنصة." xml:space="preserve">
+    <value>Nous pouvons mettre a jour cette politique. Nous vous informerons des changements importants par e-mail ou via la plateforme.</value>
+  </data>
+  <data name="إذا كان لديك أي استفسار حول سياسة الخصوصية هذه، يرجى التواصل معنا عبر:" xml:space="preserve">
+    <value>Si vous avez des questions sur cette politique, contactez-nous a :</value>
+  </data>
+</root>

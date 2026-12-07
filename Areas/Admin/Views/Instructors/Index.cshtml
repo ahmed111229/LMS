@@ -1,0 +1,144 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "إدارة المدربين";
+    var instructors = ViewBag.Instructors as List<ApplicationUser> ?? new();
+    var profiles = ViewBag.Profiles as Dictionary<int, InstructorProfile> ?? new();
+    var courseCounts = ViewBag.CourseCounts as Dictionary<int, int> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">إدارة المدربين</h1>
+    <div>
+        <span class="badge bg-info fs-6 me-2">@ViewBag.TotalInstructors إجمالي</span>
+        <span class="badge bg-success fs-6 me-2">@ViewBag.ActiveInstructors نشط</span>
+        <a asp-area="Admin" asp-controller="Users" asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-person-plus"></i> مدرب جديد
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label small">بحث</label>
+                <input type="text" name="search" class="form-control" placeholder="اسم، بريد، هاتف..." value="@ViewBag.Search">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i> بحث</button>
+            </div>
+            <div class="col-md-2">
+                <a asp-action="Index" class="btn btn-outline-secondary w-100"><i class="bi bi-x-circle"></i> إعادة</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>المدرب</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>الهاتف</th>
+                        <th>الكود</th>
+                        <th>عدد الدورات</th>
+                        <th>الحالة</th>
+                        <th>الحساب</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (instructors.Count > 0)
+                    {
+                        int i = (ViewBag.CurrentPage - 1) * 20 + 1;
+                        foreach (var user in instructors)
+                        {
+                            var profile = profiles.GetValueOrDefault(user.Id);
+                            var coursesCount = profile != null ? courseCounts.GetValueOrDefault(profile.Id) : 0;
+                            <tr>
+                                <td>@(i++)</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                                            <span class="small fw-bold text-primary">@user.FirstName[0]@user.LastName[0]</span>
+                                        </div>
+                                        <div>
+                                            <span class="fw-medium">@user.FullName</span>
+                                            @if (profile?.Title != null)
+                                            {
+                                                <br><small class="text-muted">@profile.Title</small>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@user.Email</td>
+                                <td>@(user.PhoneNumber ?? "—")</td>
+                                <td class="small">@(profile?.InstructorCode ?? "—")</td>
+                                <td><span class="badge bg-info">@coursesCount</span></td>
+                                <td>
+                                    <span class="badge @(profile?.IsVerified == true ? "bg-success" : "bg-warning")">
+                                        @(profile?.IsVerified == true ? "موثق" : "غير موثق")
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge @(user.IsActive ? "bg-success" : "bg-secondary")">
+                                        @(user.IsActive ? "نشط" : "غير نشط")
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-area="Admin" asp-controller="Users" asp-action="Edit" asp-route-id="@user.Id" class="btn btn-outline-primary" title="تعديل">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form method="post" asp-action="ToggleStatus" asp-route-id="@user.Id" class="d-inline" onsubmit="return confirm('@(user.IsActive ? "تعطيل" : "تفعيل") هذا المدرب؟')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-warning" title="@(user.IsActive ? "تعطيل" : "تفعيل")">
+                                                <i class="bi @(user.IsActive ? "bi-pause-circle" : "bi-play-circle")"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" asp-action="Delete" asp-route-id="@user.Id" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا المدرب؟')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger" title="حذف">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-4 text-muted">لا يوجد مدربين</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.TotalPages > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-search="@ViewBag.Search">السابق</a>
+            </li>
+            @for (int p = 1; p <= ViewBag.TotalPages; p++)
+            {
+                <li class="page-item @(p == ViewBag.CurrentPage ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-search="@ViewBag.Search">@p</a>
+                </li>
+            }
+            <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-search="@ViewBag.Search">التالي</a>
+            </li>
+        </ul>
+    </nav>
+}

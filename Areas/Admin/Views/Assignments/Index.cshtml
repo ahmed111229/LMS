@@ -1,0 +1,65 @@
+@using LMS.Models.Entities
+@model List<Assignment>
+@{
+    ViewData["Title"] = "الواجبات";
+    var courseId = ViewBag.CourseId as int?;
+    var instructorId = ViewBag.InstructorId as int?;
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 fw-bold mb-0"><i class="bi bi-journal-text ms-2"></i>الواجبات</h1>
+</div>
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-4">
+        <select name="courseId" class="form-select" asp-items="ViewBag.CourseList" onchange="this.form.submit()">
+            <option value="">جميع الدورات</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <select name="instructorId" class="form-select" asp-items="ViewBag.InstructorList" onchange="this.form.submit()">
+            <option value="">جميع المدربين</option>
+        </select>
+    </div>
+</form>
+@if (!Model.Any())
+{
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-journal-text fs-1 d-block mb-2"></i>
+        <p>لا توجد واجبات</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>العنوان</th>
+                    <th>الدورة</th>
+                    <th>المنشئ</th>
+                    <th>الدرجة القصوى</th>
+                    <th>تاريخ التسليم</th>
+                    <th>نشر</th>
+                    <th>التسليمات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@a.Title</td>
+                        <td>@a.Course?.Title</td>
+                        <td class="small">@a.CreatedByInstructor?.User?.FullName</td>
+                        <td>@a.MaxScore</td>
+                        <td class="small">@(a.DueDate?.ToString("yyyy-MM-dd") ?? "—")</td>
+                        <td>@(a.IsPublished ? "نعم" : "لا")</td>
+                        <td>
+                            <a asp-action="Submissions" asp-route-id="@a.Id" class="btn btn-sm btn-outline-info rounded-pill">
+                                <i class="bi bi-people"></i> @a.Submissions.Count تسليم
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

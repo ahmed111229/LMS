@@ -1,0 +1,175 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "إدارة الحضور";
+    var attendances = ViewBag.Attendances as List<Attendance> ?? new();
+    var courses = ViewBag.Courses as List<Course> ?? new();
+    var sessions = ViewBag.Sessions as List<LiveSession> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">إدارة الحضور</h1>
+    <span class="badge bg-info fs-6">@ViewBag.TotalRecords سجل</span>
+</div>
+
+<div class="row g-2 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-2">
+            <div class="small text-muted">حاضر</div>
+            <div class="fw-bold text-success">@ViewBag.TotalPresent</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-2">
+            <div class="small text-muted">غائب</div>
+            <div class="fw-bold text-danger">@ViewBag.TotalAbsent</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-2">
+            <div class="small text-muted">متأخر</div>
+            <div class="fw-bold text-warning">@ViewBag.TotalLate</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-2">
+            <div class="small text-muted">معذر</div>
+            <div class="fw-bold text-info">@ViewBag.TotalExcused</div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small">الدورة</label>
+                <select name="courseId" class="form-select" onchange="this.form.submit()">
+                    <option value="">كل الدورات</option>
+                    @foreach (var c in courses)
+                    {
+                        <option value="@c.Id" selected="@(ViewBag.CourseId == c.Id)">@c.Title</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">الجلسة</label>
+                <select name="sessionId" class="form-select">
+                    <option value="">كل الجلسات</option>
+                    @foreach (var s in sessions)
+                    {
+                        <option value="@s.Id" selected="@(ViewBag.SessionId == s.Id)">@s.Title (@s.ScheduledStartTime.ToString("yyyy-MM-dd"))</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">الحالة</label>
+                <select name="status" class="form-select">
+                    <option value="">الكل</option>
+                    <option value="Present" selected="@(ViewBag.StatusFilter == "Present")">حاضر</option>
+                    <option value="Absent" selected="@(ViewBag.StatusFilter == "Absent")">غائب</option>
+                    <option value="Late" selected="@(ViewBag.StatusFilter == "Late")">متأخر</option>
+                    <option value="Excused" selected="@(ViewBag.StatusFilter == "Excused")">معذر</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> تصفية</button>
+            </div>
+            <div class="col-md-2">
+                <a asp-action="Index" class="btn btn-outline-secondary w-100"><i class="bi bi-x-circle"></i> إعادة</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>الطالب</th>
+                        <th>الجلسة</th>
+                        <th>الدورة</th>
+                        <th>الحالة</th>
+                        <th>وقت تسجيل الدخول</th>
+                        <th>وقت تسجيل الخروج</th>
+                        <th>المدة</th>
+                        <th>ملاحظات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (attendances.Count > 0)
+                    {
+                        int i = (ViewBag.CurrentPage - 1) * 30 + 1;
+                        foreach (var a in attendances)
+                        {
+                            <tr>
+                                <td>@(i++)</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                            <span class="small fw-bold text-primary">@a.Student.FirstName[0]@a.Student.LastName[0]</span>
+                                        </div>
+                                        <span class="fw-medium">@a.Student.FullName</span>
+                                    </div>
+                                </td>
+                                <td>@a.LiveSession.Title</td>
+                                <td>@a.LiveSession.Course.Title</td>
+                                <td>
+                                    <span class="badge @(a.Status switch
+                                    {
+                                        AttendanceStatus.Present => "bg-success",
+                                        AttendanceStatus.Absent => "bg-danger",
+                                        AttendanceStatus.Late => "bg-warning text-dark",
+                                        AttendanceStatus.Excused => "bg-info",
+                                        _ => "bg-secondary"
+                                    })">
+                                        @(a.Status switch
+                                        {
+                                            AttendanceStatus.Present => "حاضر",
+                                            AttendanceStatus.Absent => "غائب",
+                                            AttendanceStatus.Late => "متأخر",
+                                            AttendanceStatus.Excused => "معذر",
+                                            _ => a.Status.ToString()
+                                        })
+                                    </span>
+                                </td>
+                                <td class="small">@(a.CheckInTime?.ToString("yyyy-MM-dd HH:mm") ?? "—")</td>
+                                <td class="small">@(a.CheckOutTime?.ToString("HH:mm") ?? "—")</td>
+                                <td>@(a.DurationMinutes > 0 ? $"{a.DurationMinutes} د" : "—")</td>
+                                <td class="small text-muted">@(a.Notes ?? "—")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-4 text-muted">لا توجد سجلات حضور</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.TotalPages > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-courseId="@ViewBag.CourseId" asp-route-sessionId="@ViewBag.SessionId" asp-route-status="@ViewBag.StatusFilter">السابق</a>
+            </li>
+            @for (int p = 1; p <= ViewBag.TotalPages; p++)
+            {
+                <li class="page-item @(p == ViewBag.CurrentPage ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-courseId="@ViewBag.CourseId" asp-route-sessionId="@ViewBag.SessionId" asp-route-status="@ViewBag.StatusFilter">@p</a>
+                </li>
+            }
+            <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-courseId="@ViewBag.CourseId" asp-route-sessionId="@ViewBag.SessionId" asp-route-status="@ViewBag.StatusFilter">التالي</a>
+            </li>
+        </ul>
+    </nav>
+}

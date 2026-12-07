@@ -1,0 +1,147 @@
+@{
+    ViewData["Title"] = ViewBag.PageTitle;
+    var enrollments = ViewBag.Enrollments as List<Enrollment> ?? new();
+    var search = ViewBag.Search as string;
+    var statusFilter = ViewBag.StatusFilter as string;
+    var currentPage = ViewBag.CurrentPage as int? ?? 1;
+    var totalPages = ViewBag.TotalPages as int? ?? 1;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-book ms-2"></i>دوراتي المسجلة</h4>
+        <p class="text-muted mb-0 small">جميع الكورسات التي سجلت فيها</p>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" value="@search" class="form-control" placeholder="بحث عن دورة..." />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="">جميع الحالات</option>
+                    <option value="Active" selected="@(statusFilter == "Active")">نشط</option>
+                    <option value="Completed" selected="@(statusFilter == "Completed")">مكتمل</option>
+                    <option value="Pending" selected="@(statusFilter == "Pending")">معلق</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel ms-1"></i>تصفية</button>
+            </div>
+            <div class="col-md-2">
+                <a asp-action="MyCourses" class="btn btn-outline-secondary w-100">إعادة تعيين</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!enrollments.Any())
+{
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-book fs-1 d-block mb-3"></i>
+        <h5>لا توجد دورات مسجلة</h5>
+        <p>لم تسجل في أي دورة بعد</p>
+        <a asp-area="Student" asp-controller="Courses" asp-action="Index" class="btn btn-primary">
+            <i class="bi bi-collection ms-1"></i>تصفح الكورسات
+        </a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var enrollment in enrollments)
+        {
+            var course = enrollment.Course;
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm rounded-3 h-100">
+                    <div class="position-relative">
+                        <img src="@(course?.ThumbnailUrl ?? "/images/default-course.png")" class="card-img-top rounded-top-3" alt="@course?.Title" style="height:160px;object-fit:cover" onerror="this.src='/images/default-course.png'" />
+                        <span class="position-absolute top-0 start-0 m-2 badge bg-@(enrollment.Status switch {
+                            EnrollmentStatus.Active => "success",
+                            EnrollmentStatus.Completed => "info",
+                            EnrollmentStatus.Pending => "warning",
+                            _ => "secondary"
+                        }) rounded-pill">
+                            @(enrollment.Status switch {
+                                EnrollmentStatus.Active => "نشط",
+                                EnrollmentStatus.Completed => "مكتمل",
+                                EnrollmentStatus.Pending => "معلق",
+                                _ => ""
+                            })
+                        </span>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title fw-bold mb-1 text-truncate">@course?.Title</h5>
+                        <p class="small text-muted mb-2">
+                            <i class="bi bi-person ms-1"></i>@course?.Instructor?.User?.FullName
+                            <span class="mx-2">|</span>
+                            <i class="bi bi-tag ms-1"></i>@course?.Category?.Name
+                        </p>
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>التقدم</span>
+                                <span class="fw-bold">@enrollment.ProgressPercentage%</span>
+                            </div>
+                            <div class="progress" style="height:6px">
+                                <div class="progress-bar bg-success" role="progressbar" style="width:@enrollment.ProgressPercentage%"></div>
+                            </div>
+                        </div>
+                        <div class="small text-muted mb-3">
+                            <i class="bi bi-calendar ms-1"></i>تاريخ التسجيل: @enrollment.CreatedAt.ToString("dd MMMM yyyy")
+                        </div>
+                        <div class="mt-auto">
+                            @if (enrollment.Status == EnrollmentStatus.Active)
+                            {
+                                <a asp-area="Student" asp-controller="Courses" asp-action="Learn" asp-route-id="@course?.Id" class="btn btn-primary w-100 rounded-3">
+                                    <i class="bi bi-play-circle ms-1"></i>متابعة التعلم
+                                </a>
+                            }
+                            else if (enrollment.Status == EnrollmentStatus.Completed)
+                            {
+                                <a asp-area="Student" asp-controller="Courses" asp-action="Review" asp-route-id="@course?.Id" class="btn btn-outline-info w-100 rounded-3">
+                                    <i class="bi bi-star ms-1"></i>تقييم الدورة
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-area="Student" asp-controller="Payments" asp-action="Pay" asp-route-enrollmentId="@enrollment.Id" class="btn btn-warning w-100 rounded-3">
+                                    <i class="bi bi-credit-card ms-1"></i>إتمام الدفع
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (totalPages > 1)
+    {
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                    <a class="page-link" asp-route-page="@(currentPage - 1)" asp-route-search="@search" asp-route-status="@statusFilter">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link" asp-route-page="@i" asp-route-search="@search" asp-route-status="@statusFilter">@i</a>
+                    </li>
+                }
+                <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                    <a class="page-link" asp-route-page="@(currentPage + 1)" asp-route-search="@search" asp-route-status="@statusFilter">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    }
+}

@@ -1,0 +1,118 @@
+@model RegisterViewModel
+@inject LMS.Services.ISiteSettingsProvider SiteSettings
+@inject Microsoft.Extensions.Localization.IStringLocalizer<LMS.SharedResource> L
+@{
+    var site = await SiteSettings.GetAsync();
+    var siteName = await SiteSettings.GetSiteNameAsync();
+    ViewData["Title"] = L["إنشاء حساب جديد"].Value;
+    var returnUrl = ViewBag.ReturnUrl as string;
+    var emailPlaceholder = L["أدخل بريدك الإلكتروني"].Value;
+    var passwordPlaceholder = L["أدخل كلمة المرور"].Value;
+    var confirmPlaceholder = L["أعد إدخال كلمة المرور"].Value;
+    var firstNamePlaceholder = L["الاسم الأول"].Value;
+    var lastNamePlaceholder = L["الاسم الأخير"].Value;
+    var phonePlaceholder = L["أدخل رقم هاتفك"].Value;
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    @if (!string.IsNullOrEmpty(site.LogoUrl))
+                    {
+                        <img src="@site.LogoUrl" alt="@siteName" class="site-logo-lg mb-3" />
+                    }
+                    else
+                    {
+                        <div class="display-5 text-success mb-3"><i class="bi bi-person-plus-fill"></i></div>
+                    }
+                    <h3 class="fw-bold">@L["إنشاء حساب جديد"]</h3>
+                    <p class="text-muted">@L["انضم إلى"] @siteName @L["وابدأ رحلتك التعليمية"]</p>
+                </div>
+
+                <form asp-action="Register" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="FirstName" class="form-label fw-bold"></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <input asp-for="FirstName" class="form-control" placeholder="@firstNamePlaceholder" />
+                            </div>
+                            <span asp-validation-for="FirstName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="LastName" class="form-label fw-bold"></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <input asp-for="LastName" class="form-control" placeholder="@lastNamePlaceholder" />
+                            </div>
+                            <span asp-validation-for="LastName" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-bold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input asp-for="Email" class="form-control" placeholder="@emailPlaceholder" autocomplete="email" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PhoneNumber" class="form-label fw-bold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="@phonePlaceholder" />
+                        </div>
+                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-bold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input asp-for="Password" class="form-control" placeholder="@passwordPlaceholder" autocomplete="new-password" />
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ConfirmPassword" class="form-label fw-bold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <input asp-for="ConfirmPassword" class="form-control" placeholder="@confirmPlaceholder" autocomplete="new-password" />
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4 form-check">
+                        <input asp-for="AgreeToTerms" class="form-check-input" />
+                        <label asp-for="AgreeToTerms" class="form-check-label">
+                            @L["أوافق على"] <a asp-action="Privacy" asp-controller="Home" target="_blank" class="text-decoration-none">@L["الشروط والأحكام"]</a>
+                        </label>
+                        <span asp-validation-for="AgreeToTerms" class="text-danger small d-block"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg w-100 mb-3">
+                        <i class="bi bi-person-check"></i> @L["إنشاء الحساب"]
+                    </button>
+
+                    <div class="text-center">
+                        <p class="text-muted mb-0">@L["لديك حساب بالفعل؟"] <a asp-action="Login" asp-route-returnUrl="@returnUrl" class="fw-bold text-decoration-none">@L["تسجيل الدخول"]</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

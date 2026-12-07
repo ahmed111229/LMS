@@ -1,0 +1,75 @@
+@model LMS.Models.Entities.CourseSchedule
+@{
+    ViewData["Title"] = "تعديل الموعد";
+}
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+        <form method="post" asp-action="Edit">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="mb-3">
+                <label asp-for="CourseId" class="form-label fw-semibold"></label>
+                <select asp-for="CourseId" class="form-select" asp-items="ViewBag.CourseList" required><option value="">اختر الدورة</option></select>
+                <span asp-validation-for="CourseId" class="text-danger small"></span>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label asp-for="DayOfWeek" class="form-label fw-semibold"></label>
+                    <select asp-for="DayOfWeek" class="form-select" required>
+                        <option value="Saturday">السبت</option>
+                        <option value="Sunday">الأحد</option>
+                        <option value="Monday">الإثنين</option>
+                        <option value="Tuesday">الثلاثاء</option>
+                        <option value="Wednesday">الأربعاء</option>
+                        <option value="Thursday">الخميس</option>
+                        <option value="Friday">الجمعة</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="StartTime" class="form-label fw-semibold"></label>
+                    <input asp-for="StartTime" class="form-control" type="time" required />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="EndTime" class="form-label fw-semibold"></label>
+                    <input asp-for="EndTime" class="form-control" type="time" required />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Location" class="form-label fw-semibold"></label>
+                <input asp-for="Location" class="form-control" placeholder="مكان الاجتماع" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="MeetingUrl" class="form-label fw-semibold"></label>
+                <input asp-for="MeetingUrl" class="form-control" placeholder="رابط Zoom/Meet/Teams (اختياري)" />
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label asp-for="StartDate" class="form-label fw-semibold"></label>
+                    <input asp-for="StartDate" class="form-control" type="date" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="EndDate" class="form-label fw-semibold"></label>
+                    <input asp-for="EndDate" class="form-control" type="date" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="MaxAttendees" class="form-label fw-semibold"></label>
+                    <input asp-for="MaxAttendees" class="form-control" type="number" min="0" />
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6 form-check mt-2">
+                    <input asp-for="IsRecurring" class="form-check-input" />
+                    <label asp-for="IsRecurring" class="form-check-label">متكرر أسبوعياً</label>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label fw-semibold"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3" placeholder="ملاحظات"></textarea>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary rounded-pill"><i class="bi bi-check-lg"></i> حفظ</button>
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill">إلغاء</a>
+            </div>
+        </form>
+    </div>
+</div>

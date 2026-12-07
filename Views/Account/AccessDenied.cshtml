@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "رفض الوصول";
+}
+
+<div class="row justify-content-center py-5">
+    <div class="col-md-6 text-center">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-5">
+                <div class="display-1 text-danger mb-3">
+                    <i class="bi bi-shield-exclamation"></i>
+                </div>
+                <h1 class="display-5 fw-bold text-danger mb-3">رفض الوصول</h1>
+                <h3 class="h5 text-muted mb-4">عذراً، ليس لديك صلاحية الوصول إلى هذه الصفحة</h3>
+                <p class="text-muted mb-4">إذا كنت تعتقد أن هذا خطأ، يرجى التواصل مع إدارة المنصة</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-house-fill"></i> العودة إلى الرئيسية
+                    </a>
+                    <a asp-controller="Home" asp-action="Contact" class="btn btn-outline-primary btn-lg px-4">
+                        <i class="bi bi-headset"></i> التواصل مع الدعم
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

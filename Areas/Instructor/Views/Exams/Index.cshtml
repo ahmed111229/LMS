@@ -1,0 +1,177 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = ViewBag.PageTitle;
+    var course = ViewBag.Course as Course;
+    var courses = ViewBag.Courses as List<Course>;
+    var allExams = ViewBag.AllExams as List<dynamic>;
+}
+
+@if (course == null && courses == null)
+{
+    <div class="alert alert-danger">لا توجد دورات</div>
+    return;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-pencil-square ms-2"></i>@ViewBag.PageTitle</h4>
+        @if (course != null)
+        {
+            <p class="text-muted mb-0 small">@course.Title</p>
+        }
+    </div>
+    @if (course != null)
+    {
+        <a asp-action="Create" asp-route-courseId="@course.Id" class="btn btn-primary rounded-3">
+            <i class="bi bi-plus-lg ms-1"></i>إنشاء اختبار
+        </a>
+    }
+</div>
+
+@if (course == null && courses != null)
+{
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-8">
+                    <label class="form-label small">الدورة</label>
+                    <select name="courseId" class="form-select" onchange="this.form.submit()">
+                        <option value="">كل الدورات</option>
+                        @foreach (var c in courses)
+                        {
+                            <option value="@c.Id">@c.Title</option>
+                        }
+                    </select>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-0">
+        @if (course != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>العنوان</th>
+                            <th>النوع</th>
+                            <th>المدة</th>
+                            <th>عدد الأسئلة</th>
+                            <th>الدرجة الكلية</th>
+                            <th>المحاولات</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var exam in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@exam.Title</td>
+                                <td><span class="badge bg-info rounded-pill">@(exam.Type switch { ExamType.Quiz => "اختبار قصير", ExamType.Midterm => "منتصف الفصل", ExamType.Final => "نهائي", ExamType.Assignment => "واجب", ExamType.Practice => "تدريب", ExamType.Certification => "شهادة", _ => "" })</span></td>
+                                <td>@exam.DurationMinutes دقيقة</td>
+                                <td>@exam.QuestionsCount</td>
+                                <td class="fw-bold">@exam.TotalMarks</td>
+                                <td>@exam.MaxAttempts</td>
+                                <td>
+                                    <span class="badge bg-@(exam.IsPublished ? "success" : "secondary") rounded-pill">
+                                        @(exam.IsPublished ? "منشور" : "مسودة")
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <a asp-action="ManageQuestions" asp-route-examId="@exam?.Id" class="btn btn-sm btn-outline-primary" title="إدارة الأسئلة">
+                                            <i class="bi bi-list-check"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@exam?.Id" class="btn btn-sm btn-outline-info" title="تعديل">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@exam?.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('هل أنت متأكد من حذف هذا الاختبار؟')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else if (course == null && allExams != null && allExams.Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>الدورة</th>
+                            <th>العنوان</th>
+                            <th>النوع</th>
+                            <th>المدة</th>
+                            <th>عدد الأسئلة</th>
+                            <th>الدرجة الكلية</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in allExams)
+                        {
+                            var exam = item.Exam as Exam;
+                            <tr>
+                                <td><span class="badge bg-secondary">@item.CourseTitle</span></td>
+                                <td class="fw-semibold">@exam?.Title</td>
+                                <td><span class="badge bg-info rounded-pill">@(exam?.Type switch { ExamType.Quiz => "اختبار قصير", ExamType.Midterm => "منتصف الفصل", ExamType.Final => "نهائي", ExamType.Assignment => "واجب", ExamType.Practice => "تدريب", ExamType.Certification => "شهادة", _ => "" })</span></td>
+                                <td>@exam?.DurationMinutes دقيقة</td>
+                                <td>@exam?.QuestionsCount</td>
+                                <td class="fw-bold">@exam?.TotalMarks</td>
+                                <td>
+                                     <span class="badge bg-@(exam?.IsPublished == true ? "success" : "secondary") rounded-pill">
+                                        @(exam?.IsPublished == true ? "منشور" : "مسودة")
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <a asp-action="ManageQuestions" asp-route-examId="@exam?.Id" class="btn btn-sm btn-outline-primary" title="إدارة الأسئلة">
+                                            <i class="bi bi-list-check"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@exam?.Id" class="btn btn-sm btn-outline-info" title="تعديل">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@exam?.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('هل أنت متأكد من حذف هذا الاختبار؟')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-pencil-square fs-1 d-block mb-3"></i>
+                <h5>لا توجد اختبارات</h5>
+                <p>@(course != null ? "لم تقم بإنشاء أي اختبارات لهذه الدورة بعد" : "لم تقم بإنشاء أي اختبارات بعد")</p>
+                @if (course != null)
+                {
+                    <a asp-action="Create" asp-route-courseId="@course.Id" class="btn btn-primary">
+                        <i class="bi bi-plus-lg ms-1"></i>إنشاء اختبار
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>

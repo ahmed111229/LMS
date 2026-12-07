@@ -1,0 +1,100 @@
+@model EmailSettings
+@{
+    ViewBag.Title = "إعدادات البريد الإلكتروني";
+}
+
+<div class="container-fluid py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index")">الإعدادات</a></li>
+            <li class="breadcrumb-item active">إعدادات البريد الإلكتروني</li>
+        </ol>
+    </nav>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle ms-1"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle ms-1"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0"><i class="bi bi-envelope ms-2 text-warning"></i>إعدادات SMTP</h5>
+        </div>
+        <div class="card-body p-4">
+            <form method="post" asp-action="Email">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label">خادم SMTP</label>
+                        <input type="text" class="form-control" name="SmtpHost" value="@Model.SmtpHost" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">منفذ SMTP</label>
+                        <input type="number" class="form-control" name="SmtpPort" value="@Model.SmtpPort" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">البريد الإلكتروني</label>
+                        <input type="email" class="form-control" name="SmtpEmail" value="@Model.SmtpEmail" placeholder="noreply@lms.com" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">كلمة المرور</label>
+                        <input type="password" class="form-control" name="SmtpPassword" />
+                        <div class="form-text">اتركها فارغة للإبقاء على كلمة المرور الحالية</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check mt-4">
+                            <input asp-for="UseSsl" class="form-check-input" />
+                            <label asp-for="UseSsl" class="form-check-label">استخدام SSL</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check mt-4">
+                            <input asp-for="UseDefaultCredentials" class="form-check-input" />
+                            <label asp-for="UseDefaultCredentials" class="form-check-label">استخدام بيانات الاعتماد الافتراضية</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <hr />
+                        <h6 class="mb-3">إعدادات الإشعارات</h6>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input asp-for="SendWelcomeEmail" class="form-check-input" />
+                            <label asp-for="SendWelcomeEmail" class="form-check-label">إرسال بريد ترحيبي للمستخدمين الجدد</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input asp-for="SendEnrollmentEmail" class="form-check-input" />
+                            <label asp-for="SendEnrollmentEmail" class="form-check-label">إرسال بريد عند التسجيل في كورس</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input asp-for="SendCertificateEmail" class="form-check-input" />
+                            <label asp-for="SendCertificateEmail" class="form-check-label">إرسال بريد عند إصدار شهادة</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input asp-for="SendPaymentEmail" class="form-check-input" />
+                            <label asp-for="SendPaymentEmail" class="form-check-label">إرسال بريد بتأكيد الدفع</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2 ms-1"></i>حفظ الإعدادات</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

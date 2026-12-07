@@ -1,0 +1,148 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "الملف الشخصي";
+    var user = ViewBag.User as LMS.Models.Entities.ApplicationUser;
+    var roles = ViewBag.Roles as IList<string> ?? new List<string>();
+    var instructorProfile = ViewBag.InstructorProfile as LMS.Models.Entities.InstructorProfile;
+    var studentProfile = ViewBag.StudentProfile as LMS.Models.Entities.StudentProfile;
+    var supervisorProfile = ViewBag.SupervisorProfile as LMS.Models.Entities.SupervisorProfile;
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">@TempData["Success"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <div class="position-relative d-inline-block">
+                        @if (!string.IsNullOrEmpty(Model.AvatarUrl))
+                        {
+                            <img src="@Model.AvatarUrl" alt="الصورة الشخصية" class="rounded-circle border border-3 border-primary" style="width: 120px; height: 120px; object-fit: cover;">
+                        }
+                        else
+                        {
+                            <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center mx-auto border border-3 border-primary" style="width: 120px; height: 120px;">
+                                <i class="bi bi-person-fill text-white display-4"></i>
+                            </div>
+                        }
+                    </div>
+                    <h3 class="fw-bold mt-3">@(Model.FirstName) @(Model.LastName)</h3>
+                    <p class="text-muted mb-1">@user?.Email</p>
+                    <div class="d-flex gap-2 justify-content-center flex-wrap">
+                        @foreach (var role in roles)
+                        {
+                            <span class="badge bg-primary">@role</span>
+                        }
+                    </div>
+                </div>
+
+                @if (instructorProfile != null)
+                {
+                    <div class="alert alert-info mb-4">
+                        <h6 class="fw-bold"><i class="bi bi-person-workspace"></i> بيانات المدرب</h6>
+                        <div class="row">
+                            <div class="col-md-4"><strong>الكود:</strong> @instructorProfile.InstructorCode</div>
+                            <div class="col-md-4"><strong>طريقة الأجر:</strong> @(instructorProfile.PayType == LMS.Models.Entities.InstructorPayType.Hourly ? "بالساعة" : "بنسبة")</div>
+                            <div class="col-md-4"><strong>قيمة الأجر:</strong> @instructorProfile.PayRate</div>
+                        </div>
+                    </div>
+                }
+                @if (studentProfile != null)
+                {
+                    <div class="alert alert-info mb-4">
+                        <h6 class="fw-bold"><i class="bi bi-person-video3"></i> بيانات الطالب</h6>
+                        <div class="row">
+                            <div class="col-md-6"><strong>الكود:</strong> @studentProfile.StudentCode</div>
+                            <div class="col-md-6"><strong>تاريخ التسجيل:</strong> @studentProfile.EnrollmentDate?.ToString("yyyy-MM-dd")</div>
+                        </div>
+                    </div>
+                }
+                @if (supervisorProfile != null)
+                {
+                    <div class="alert alert-info mb-4">
+                        <h6 class="fw-bold"><i class="bi bi-shield-check"></i> بيانات المشرف</h6>
+                        <div class="row">
+                            <div class="col-md-6"><strong>الكود:</strong> @supervisorProfile.SupervisorCode</div>
+                            <div class="col-md-6"><strong>تاريخ التعيين:</strong> @(supervisorProfile.HireDate?.ToString("yyyy-MM-dd") ?? "-")</div>
+                        </div>
+                    </div>
+                }
+
+                <form asp-action="Profile" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="FirstName" class="form-label fw-bold"></label>
+                            <input asp-for="FirstName" class="form-control" />
+                            <span asp-validation-for="FirstName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="LastName" class="form-label fw-bold"></label>
+                            <input asp-for="LastName" class="form-control" />
+                            <span asp-validation-for="LastName" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PhoneNumber" class="form-label fw-bold"></label>
+                        <input asp-for="PhoneNumber" class="form-control" />
+                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="AvatarFile" class="form-label fw-bold">الصورة الشخصية</label>
+                        <input asp-for="AvatarFile" class="form-control" accept="image/*" />
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="bi bi-check-lg"></i> حفظ التغييرات
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-5">
+                <h4 class="fw-bold mb-4"><i class="bi bi-shield-lock"></i> تغيير كلمة المرور</h4>
+                <form asp-action="ChangePassword" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">كلمة المرور الحالية</label>
+                        <input type="password" name="CurrentPassword" class="form-control" required />
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">كلمة المرور الجديدة</label>
+                            <input type="password" name="NewPassword" class="form-control" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">تأكيد كلمة المرور الجديدة</label>
+                            <input type="password" name="ConfirmNewPassword" class="form-control" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-key"></i> تغيير كلمة المرور
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

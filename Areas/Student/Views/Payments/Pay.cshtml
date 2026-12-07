@@ -1,0 +1,219 @@
+@using LMS.Models.Entities
+@model LMS.Models.ViewModels.PaymentViewModel
+@{
+    ViewData["Title"] = "إتمام الدفع";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-credit-card ms-2"></i>إتمام الدفع</h4>
+    <a asp-action="Index" class="btn btn-outline-secondary rounded-3">
+        <i class="bi bi-arrow-right ms-1"></i>العودة
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4 order-lg-2">
+        <div class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-white py-3 rounded-top-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-receipt ms-2"></i>ملخص الدورة</h5>
+            </div>
+            <div class="card-body">
+                <h6 class="fw-bold">@Model.CourseTitle</h6>
+                <hr />
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">سعر الدورة</span>
+                    <span class="fw-semibold">@Model.Amount.ToString("N2") ج.م</span>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-bold">الإجمالي</span>
+                    <span class="fw-bold fs-5 text-primary">@Model.Amount.ToString("N2") ج.م</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body text-center py-3">
+                <i class="bi bi-shield-check fs-1 text-success d-block mb-2"></i>
+                <h6 class="fw-bold mb-1">دفع آمن</h6>
+                <small class="text-muted">معلوماتك آمنة ومشفرة</small>
+                <div class="d-flex justify-content-center gap-2 mt-2">
+                    <i class="bi bi-credit-card text-muted fs-5"></i>
+                    <i class="bi bi-lock text-muted fs-5"></i>
+                    <i class="bi bi-shield text-muted fs-5"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8 order-lg-1">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white py-3 rounded-top-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-wallet ms-2"></i>اختيار طريقة الدفع</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" asp-action="InitiatePayment">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="enrollmentId" value="@Model.EnrollmentId" />
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="payment-method-card card border @(Model.SelectedMethod == "2" ? "border-primary" : "border-light") rounded-3 cursor-pointer"
+                                 onclick="selectMethod('2')">
+                                <div class="card-body text-center py-4">
+                                    <input type="radio" name="gateway" value="2" class="d-none" @(Model.SelectedMethod == "2" ? "checked" : "") />
+                                    <i class="bi bi-phone fs-1 text-primary d-block mb-2"></i>
+                                    <h6 class="fw-bold mb-0">انستاباي</h6>
+                                    <small class="text-muted">Instapay</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="payment-method-card card border @(Model.SelectedMethod == "3" ? "border-primary" : "border-light") rounded-3 cursor-pointer"
+                                 onclick="selectMethod('3')">
+                                <div class="card-body text-center py-4">
+                                    <input type="radio" name="gateway" value="3" class="d-none" @(Model.SelectedMethod == "3" ? "checked" : "") />
+                                    <i class="bi bi-phone fs-1 text-danger d-block mb-2"></i>
+                                    <h6 class="fw-bold mb-0">فودافون كاش</h6>
+                                    <small class="text-muted">Vodafone Cash</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="payment-method-card card border @(Model.SelectedMethod == "4" ? "border-primary" : "border-light") rounded-3 cursor-pointer"
+                                 onclick="selectMethod('4')">
+                                <div class="card-body text-center py-4">
+                                    <input type="radio" name="gateway" value="4" class="d-none" @(Model.SelectedMethod == "4" ? "checked" : "") />
+                                    <i class="bi bi-qr-code fs-1 text-success d-block mb-2"></i>
+                                    <h6 class="fw-bold mb-0">فوري</h6>
+                                    <small class="text-muted">Fawry</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="payment-method-card card border @(Model.SelectedMethod == "5" ? "border-primary" : "border-light") rounded-3 cursor-pointer"
+                                 onclick="selectMethod('5')">
+                                <div class="card-body text-center py-4">
+                                    <input type="radio" name="gateway" value="5" class="d-none" @(Model.SelectedMethod == "5" ? "checked" : "") />
+                                    <i class="bi bi-credit-card fs-1 text-info d-block mb-2"></i>
+                                    <h6 class="fw-bold mb-0">باي موب</h6>
+                                    <small class="text-muted">Paymob</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="payment-method-card card border @(Model.SelectedMethod == "6" ? "border-primary" : "border-light") rounded-3 cursor-pointer"
+                                 onclick="selectMethod('6')">
+                                <div class="card-body text-center py-4">
+                                    <input type="radio" name="gateway" value="6" class="d-none" @(Model.SelectedMethod == "6" ? "checked" : "") />
+                                    <i class="bi bi-credit-card-2-front fs-1 text-warning d-block mb-2"></i>
+                                    <h6 class="fw-bold mb-0">بطاقة ائتمان</h6>
+                                    <small class="text-muted">Stripe</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="paymentDetails" class="mb-4">
+                        <div id="instapayDetails" class="payment-detail d-none">
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle ms-1"></i>
+                                يرجى تحويل المبلغ إلى حساب انستاباي التالي:
+                            </div>
+                            <div class="bg-light p-4 rounded-3 text-center">
+                                <small class="text-muted d-block">حساب انستاباي</small>
+                                <h5 class="fw-bold mb-0" dir="ltr">@(Model.InstapayAccount ?? "01001234567")</h5>
+                            </div>
+                            <div class="text-center mt-3">
+                                <div class="bg-light d-inline-block p-3 rounded-3">
+                                    <i class="bi bi-qr-code fs-1 text-muted d-block mb-2"></i>
+                                    <small class="text-muted">QR Code</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="vodafoneDetails" class="payment-detail d-none">
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle ms-1"></i>
+                                يرجى تحويل المبلغ إلى رقم فودافون كاش التالي:
+                            </div>
+                            <div class="bg-light p-4 rounded-3 text-center">
+                                <small class="text-muted d-block">رقم فودافون كاش</small>
+                                <h5 class="fw-bold mb-0" dir="ltr">@(Model.VodafonePhone ?? "01012345678")</h5>
+                            </div>
+                        </div>
+                        <div id="fawryDetails" class="payment-detail d-none">
+                            <div class="alert alert-success">
+                                <i class="bi bi-info-circle ms-1"></i>
+                                يمكنك الدفع عبر فوري باستخدام الرقم المرجعي التالي:
+                            </div>
+                            <div class="bg-light p-4 rounded-3 text-center">
+                                <small class="text-muted d-block">رقم مرجع فوري</small>
+                                <h5 class="fw-bold mb-0" dir="ltr" id="fawryReference">سيتم إنشاؤه عند التأكيد</h5>
+                            </div>
+                        </div>
+                        <div id="paymobDetails" class="payment-detail d-none">
+                            <div class="alert alert-warning">
+                                <i class="bi bi-info-circle ms-1"></i>
+                                سيتم تحويلك إلى بوابة الدفع الإلكترونية باي موب لإتمام الدفع.
+                            </div>
+                        </div>
+                        <div id="cardDetails" class="payment-detail d-none">
+                            <div class="alert alert-warning">
+                                <i class="bi bi-info-circle ms-1"></i>
+                                سيتم تحويلك إلى بوابة الدفع الإلكترونية لإتمام عملية الدفع ببطاقة الائتمان.
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-3">
+                        <i class="bi bi-check-circle ms-1"></i>تأكيد الدفع - @Model.Amount.ToString("N2") ج.م
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function selectMethod(method) {
+            document.querySelectorAll('.payment-method-card').forEach(c => c.classList.remove('border-primary'));
+            document.querySelectorAll('.payment-method-card').forEach(c => c.classList.add('border-light'));
+            document.querySelectorAll('.payment-detail').forEach(d => d.classList.add('d-none'));
+
+            const selected = document.querySelector(`input[name="selectedMethod"][value="${method}"]`);
+            if (selected) {
+                selected.checked = true;
+                selected.closest('.payment-method-card').classList.remove('border-light');
+                selected.closest('.payment-method-card').classList.add('border-primary');
+            }
+
+            const detailMap = {
+                '2': 'instapayDetails',
+                '3': 'vodafoneDetails',
+                '4': 'fawryDetails',
+                '5': 'paymobDetails',
+                '6': 'cardDetails'
+            };
+            const detailId = detailMap[method];
+            if (detailId) {
+                document.getElementById(detailId).classList.remove('d-none');
+            }
+        }
+
+        const initialMethod = document.querySelector('input[name="gateway"]:checked');
+        if (initialMethod) {
+            selectMethod(initialMethod.value);
+        }
+    </script>
+    <style>
+        .payment-method-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .payment-method-card:hover {
+            border-color: var(--bs-primary) !important;
+            box-shadow: 0 0 0 2px rgba(var(--bs-primary-rgb), 0.1);
+        }
+    </style>
+}

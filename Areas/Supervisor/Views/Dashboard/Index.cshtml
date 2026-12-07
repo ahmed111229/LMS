@@ -1,0 +1,105 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "لوحة المشرف";
+    var courses = ViewBag.Courses as List<Course> ?? new();
+    var todaySessions = ViewBag.TodaySessions as List<LiveSession> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-shield-check ms-2"></i>لوحة المشرف</h4>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3 bg-primary bg-opacity-10">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-book fs-1 text-primary d-block mb-2"></i>
+                <h3 class="fw-bold mb-0">@ViewBag.TotalCourses</h3>
+                <small class="text-muted">الدورات المشرف عليها</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3 bg-success bg-opacity-10">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-people fs-1 text-success d-block mb-2"></i>
+                <h3 class="fw-bold mb-0">@ViewBag.TotalStudents</h3>
+                <small class="text-muted">الطلاب النشطين</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3 bg-warning bg-opacity-10">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-camera-video fs-1 text-warning d-block mb-2"></i>
+                <h3 class="fw-bold mb-0">@ViewBag.TotalSessions</h3>
+                <small class="text-muted">جلسات اليوم</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-book ms-2"></i>الدورات المشرف عليها</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                @if (courses.Any())
+                {
+                    @foreach (var c in courses)
+                    {
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-medium">@c.Title</span>
+                                <br /><small class="text-muted">@c.Instructor?.User?.FullName</small>
+                            </div>
+                            <a asp-action="Index" asp-controller="LiveSessions" asp-route-courseId="@c.Id" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-camera-video"></i>
+                            </a>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        <p>لا توجد دورات مسندة إليك</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-camera-video ms-2"></i>جلسات اليوم</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                @if (todaySessions.Any())
+                {
+                    @foreach (var s in todaySessions)
+                    {
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="fw-medium">@s.Title</span>
+                                    <br /><small class="text-muted">@s.Course?.Title - @s.ScheduledStartTime.ToString("hh:mm tt")</small>
+                                </div>
+                                <a asp-action="Index" asp-controller="Attendance" asp-route-liveSessionId="@s.Id" class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-clipboard-check"></i> حضور
+                                </a>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        <p>لا توجد جلسات اليوم</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

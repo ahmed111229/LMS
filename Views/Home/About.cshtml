@@ -1,0 +1,153 @@
+@inject LMS.Services.ISiteSettingsProvider SiteSettings
+@inject Microsoft.Extensions.Localization.IStringLocalizer<LMS.SharedResource> L
+@{
+    var siteName = await SiteSettings.GetSiteNameAsync();
+    ViewData["Title"] = L["من نحن"].Value;
+}
+
+<section class="about-hero text-center py-5">
+    <div class="container">
+        <h1 class="display-5 fw-bold mb-3">@siteName</h1>
+        <p class="lead text-muted mx-auto" style="max-width: 700px;">@L["نحن منصة تعليمية رقمية تهدف إلى تمكين المتعلمين في العالم العربي من خلال توفير كورسات عالية الجودة في مختلف المجالات"]</p>
+    </div>
+</section>
+
+<section class="mission-vision py-5 bg-light">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-5 text-center">
+                        <div class="display-4 text-primary mb-3"><i class="bi bi-bullseye"></i></div>
+                        <h3 class="fw-bold mb-3">@L["رسالتنا"]</h3>
+                        <p class="text-muted">@L["تقديم تعليم رقمي متميز ومتاح للجميع، يساهم في تطوير المهارات وبناء الكفاءات اللازمة لسوق العمل، من خلال محتوى تعليمي تفاعلي يقدمه نخبة من الخبراء والمتخصصين."]</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-5 text-center">
+                        <div class="display-4 text-success mb-3"><i class="bi bi-eye"></i></div>
+                        <h3 class="fw-bold mb-3">@L["رؤيتنا"]</h3>
+                        <p class="text-muted">@L["أن نكون المنصة الرقمية الأولى في العالم العربي للتعليم عن بعد، ونحدث نقلة نوعية في طريقة اكتساب المعرفة وتطوير المهارات."]</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="values py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">@L["قيمنا"]</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm text-center p-4 h-100">
+                    <div class="card-body">
+                        <div class="display-5 text-info mb-3"><i class="bi bi-star"></i></div>
+                        <h5 class="fw-bold">@L["الجودة"]</h5>
+                        <p class="text-muted mb-0">@L["نلتزم بتقديم أفضل محتوى تعليمي وفق أعلى معايير الجودة العالمية"]</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm text-center p-4 h-100">
+                    <div class="card-body">
+                        <div class="display-5 text-success mb-3"><i class="bi bi-people"></i></div>
+                        <h5 class="fw-bold">@L["الابتكار"]</h5>
+                        <p class="text-muted mb-0">@L["نسعى دائماً لتطوير أساليب التعليم واعتماد أحدث التقنيات التعليمية"]</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm text-center p-4 h-100">
+                    <div class="card-body">
+                        <div class="display-5 text-warning mb-3"><i class="bi bi-hand-thumbs-up"></i></div>
+                        <h5 class="fw-bold">@L["المجتمع"]</h5>
+                        <p class="text-muted mb-0">@L["نبني مجتمعاً تعليمياً متفاعلاً يدعم التعلم المستمر وتبادل المعرفة"]</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="stats py-5 bg-light">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-3 col-6">
+                <h3 class="fw-bold text-primary">+50,000</h3>
+                <p class="text-muted">@L["طالب مسجل"]</p>
+            </div>
+            <div class="col-md-3 col-6">
+                <h3 class="fw-bold text-success">+500</h3>
+                <p class="text-muted">@L["كورس متاح"]</p>
+            </div>
+            <div class="col-md-3 col-6">
+                <h3 class="fw-bold text-warning">+200</h3>
+                <p class="text-muted">@L["محاضر معتمد"]</p>
+            </div>
+            <div class="col-md-3 col-6">
+                <h3 class="fw-bold text-info">+15</h3>
+                <p class="text-muted">@L["تخصص علمي"]</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="team py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">@L["فريقنا"]</h2>
+            <p class="text-muted">@L["نخبة من المحاضرين والخبراء في مختلف المجالات"]</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="card border-0 shadow-sm text-center p-4 h-100">
+                    <div class="card-body">
+                        <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 100px; height: 100px;">
+                            <i class="bi bi-person-fill text-white display-5"></i>
+                        </div>
+                        <h5 class="fw-bold">أ. محمد أحمد</h5>
+                        <p class="text-muted small">@L["المدير التنفيذي"]</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card border-0 shadow-sm text-center p-4 h-100">
+                    <div class="card-body">
+                        <div class="rounded-circle bg-success d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 100px; height: 100px;">
+                            <i class="bi bi-person-fill text-white display-5"></i>
+                        </div>
+                        <h5 class="fw-bold">د. سارة خالد</h5>
+                        <p class="text-muted small">@L["مديرة التعليم"]</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card border-0 shadow-sm text-center p-4 h-100">
+                    <div class="card-body">
+                        <div class="rounded-circle bg-warning d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 100px; height: 100px;">
+                            <i class="bi bi-person-fill text-white display-5"></i>
+                        </div>
+                        <h5 class="fw-bold">م. عمر حسن</h5>
+                        <p class="text-muted small">@L["رئيس قسم التقنية"]</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card border-0 shadow-sm text-center p-4 h-100">
+                    <div class="card-body">
+                        <div class="rounded-circle bg-info d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 100px; height: 100px;">
+                            <i class="bi bi-person-fill text-white display-5"></i>
+                        </div>
+                        <h5 class="fw-bold">أ. نور علي</h5>
+                        <p class="text-muted small">@L["مديرة التسويق"]</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

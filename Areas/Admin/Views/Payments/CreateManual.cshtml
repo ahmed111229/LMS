@@ -1,0 +1,70 @@
+@using LMS.Models.Entities
+@model LMS.Models.ViewModels.ManualPaymentViewModel
+@{
+    ViewData["Title"] = "إنشاء دفعة يدوية";
+    var users = ViewBag.Users as SelectList;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-plus-circle ms-2"></i>إنشاء دفعة يدوية</h4>
+    <a asp-action="Index" class="btn btn-outline-secondary rounded-3">
+        <i class="bi bi-arrow-right ms-1"></i>العودة
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+        <form asp-action="CreateManual" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="UserId" class="form-label fw-semibold">المستخدم <span class="text-danger">*</span></label>
+                    <select asp-for="UserId" asp-items="users" class="form-select select2">
+                        <option value="">-- اختر المستخدم --</option>
+                    </select>
+                    <span asp-validation-for="UserId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Amount" class="form-label fw-semibold">المبلغ <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <input asp-for="Amount" class="form-control" type="number" step="0.01" min="0.01" />
+                        <span class="input-group-text">ج.م</span>
+                    </div>
+                    <span asp-validation-for="Amount" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Method" class="form-label fw-semibold">طريقة الدفع <span class="text-danger">*</span></label>
+                    <select asp-for="Method" class="form-select">
+                        <option value="Cash">نقدي</option>
+                        <option value="BankTransfer">تحويل بنكي</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="PaymentDate" class="form-label fw-semibold">تاريخ الدفع <span class="text-danger">*</span></label>
+                    <input asp-for="PaymentDate" class="form-control" type="date" />
+                    <span asp-validation-for="PaymentDate" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Notes" class="form-label fw-semibold">ملاحظات</label>
+                    <textarea asp-for="Notes" class="form-control" rows="3" placeholder="ملاحظات إضافية..."></textarea>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-lg ms-1"></i>إنشاء الدفعة
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                    <i class="bi bi-x-lg ms-1"></i>إلغاء
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,120 @@
+@{
+    ViewData["Title"] = "تقرير أداء الكورسات";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">تقرير أداء الكورسات</h1>
+    <div class="d-flex gap-2">
+        <a asp-action="ExportCourses" class="btn btn-success">
+            <i class="bi bi-file-earmark-excel"></i> تصدير
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-right"></i> عودة للتقارير
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="coursesTable">
+                <thead class="table-light">
+                    <tr>
+                        <th onclick="sortTable(0)" class="cursor-pointer" style="cursor: pointer;">
+                            الكورس <i class="bi bi-arrow-down-up small text-muted"></i>
+                        </th>
+                        <th onclick="sortTable(1)" class="cursor-pointer" style="cursor: pointer;">
+                            المدرب <i class="bi bi-arrow-down-up small text-muted"></i>
+                        </th>
+                        <th onclick="sortTable(2)" class="cursor-pointer" style="cursor: pointer;">
+                            التصنيف <i class="bi bi-arrow-down-up small text-muted"></i>
+                        </th>
+                        <th onclick="sortTable(3)" class="cursor-pointer text-center" style="cursor: pointer;">
+                            التسجيلات <i class="bi bi-arrow-down-up small text-muted"></i>
+                        </th>
+                        <th onclick="sortTable(4)" class="cursor-pointer text-center" style="cursor: pointer;">
+                            نسبة الإكمال <i class="bi bi-arrow-down-up small text-muted"></i>
+                        </th>
+                        <th onclick="sortTable(5)" class="cursor-pointer text-center" style="cursor: pointer;">
+                            التقييم <i class="bi bi-arrow-down-up small text-muted"></i>
+                        </th>
+                        <th onclick="sortTable(6)" class="cursor-pointer text-center" style="cursor: pointer;">
+                            الإيرادات <i class="bi bi-arrow-down-up small text-muted"></i>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.Courses != null && ViewBag.Courses.Count > 0)
+                    {
+                        foreach (var c in ViewBag.Courses)
+                        {
+                            <tr>
+                                <td class="fw-medium">@c.Title</td>
+                                <td>@c.InstructorName</td>
+                                <td>@c.CategoryName</td>
+                                <td class="text-center">
+                                    <span class="badge bg-info bg-opacity-10 text-info">@c.EnrollmentsCount</span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex align-items-center gap-1 justify-content-center">
+                                        <div class="progress" style="width: 60px; height: 4px;">
+                                            <div class="progress-bar bg-success" style="width: @c.CompletionRate%"></div>
+                                        </div>
+                                        <small>@c.CompletionRate%</small>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    @if (c.AverageRating > 0)
+                                    {
+                                        <span class="text-warning">
+                                            @c.AverageRating.ToString("0.0") <i class="bi bi-star-fill small"></i>
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td class="text-center fw-medium">@c.Revenue?.ToString("N2") ج.م</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-book fs-1 d-block mb-2"></i>
+                                لا توجد بيانات كورسات
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function sortTable(col) {
+            var table = document.getElementById('coursesTable');
+            var tbody = table.querySelector('tbody');
+            var rows = Array.from(tbody.querySelectorAll('tr'));
+            var ascending = table.getAttribute('data-sort-asc') !== 'true';
+            table.setAttribute('data-sort-asc', ascending);
+
+            rows.sort(function (a, b) {
+                var aVal = a.cells[col].innerText.trim();
+                var bVal = b.cells[col].innerText.trim();
+                var aNum = parseFloat(aVal.replace(/[^0-9.-]/g, ''));
+                var bNum = parseFloat(bVal.replace(/[^0-9.-]/g, ''));
+                if (!isNaN(aNum) && !isNaN(bNum)) {
+                    return ascending ? aNum - bNum : bNum - aNum;
+                }
+                return ascending ? aVal.localeCompare(bVal, 'ar') : bVal.localeCompare(aVal, 'ar');
+            });
+
+            rows.forEach(function (row) { tbody.appendChild(row); });
+        }
+    </script>
+}

@@ -1,0 +1,101 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "الملفات التعليمية";
+    var materials = ViewBag.Materials as List<CourseMaterial> ?? new();
+    var courses = ViewBag.Courses as List<Course> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="bi bi-files ms-2"></i>الملفات التعليمية</h1>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label small">الدورة</label>
+                <select name="courseId" class="form-select" onchange="this.form.submit()">
+                    <option value="">كل الدورات</option>
+                    @foreach (var c in courses)
+                    {
+                        <option value="@c.Id" selected="@(ViewBag.CourseId == c.Id)">@c.Title</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <a asp-action="Index" class="btn btn-outline-secondary w-100"><i class="bi bi-x-circle"></i> إعادة</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>الملف</th>
+                        <th>الدورة</th>
+                        <th>النوع</th>
+                        <th>الحجم</th>
+                        <th>التنزيلات</th>
+                        <th>تاريخ الإضافة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (materials.Count > 0)
+                    {
+                        int i = 1;
+                        foreach (var m in materials)
+                        {
+                            <tr>
+                                <td>@(i++)</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-@(m.Type switch {
+                                            MaterialType.Document => "file-earmark-text text-primary",
+                                            MaterialType.Video => "file-earmark-play text-danger",
+                                            MaterialType.Audio => "file-earmark-music text-info",
+                                            MaterialType.Image => "file-earmark-image text-success",
+                                            MaterialType.Archive => "file-earmark-zip text-warning",
+                                            _ => "file-earmark text-secondary"
+                                        }) fs-4"></i>
+                                        <div>
+                                            <span class="fw-medium">@m.Title</span>
+                                            <br><small class="text-muted">@m.FileName</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@m.Course?.Title</td>
+                                <td><span class="badge bg-secondary">@m.FileExtension</span></td>
+                                <td class="small">
+                                    @(m.FileSizeBytes >= 1048576 ? $"{m.FileSizeBytes / 1048576:F1} MB" : m.FileSizeBytes >= 1024 ? $"{m.FileSizeBytes / 1024:F0} KB" : $"{m.FileSizeBytes} B")
+                                </td>
+                                <td>@m.DownloadCount</td>
+                                <td class="small text-muted">@m.CreatedAt.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="@m.FileUrl" target="_blank" class="btn btn-outline-primary" title="تحميل">
+                                            <i class="bi bi-download"></i>
+                                        </a>
+                                        <form method="post" asp-action="Delete" asp-route-id="@m.Id" class="d-inline" onsubmit="return confirm('حذف هذا الملف؟')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger" title="حذف"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="8" class="text-center py-4 text-muted">لا توجد ملفات</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

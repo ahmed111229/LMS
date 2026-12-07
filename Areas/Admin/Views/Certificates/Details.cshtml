@@ -1,0 +1,182 @@
+@using LMS.Models.Entities
+@{
+    var cert = ViewBag.Certificate as Certificate;
+    ViewData["Title"] = $"تفاصيل الشهادة: {cert?.CertificateNumber}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">تفاصيل الشهادة</h1>
+    <div class="d-flex gap-2">
+        <a asp-action="Download" asp-route-id="@cert?.Id" class="btn btn-success">
+            <i class="bi bi-filetype-pdf"></i> تحميل PDF
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-right"></i> عودة
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">@TempData["Success"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body text-center py-5">
+                <div class="mb-3">
+                    <i class="bi bi-award-fill text-warning" style="font-size: 4rem;"></i>
+                </div>
+                <h4 class="fw-bold">@cert?.CertificateNumber</h4>
+                <span class="badge @(cert?.Status switch {
+                    CertificateStatus.Valid => "bg-success",
+                    CertificateStatus.Revoked => "bg-danger",
+                    CertificateStatus.Expired => "bg-secondary",
+                    CertificateStatus.Pending => "bg-warning text-dark",
+                    _ => "bg-light text-dark"
+                }) fs-6">
+                    @(cert?.Status switch
+                    {
+                        CertificateStatus.Valid => "صالحة",
+                        CertificateStatus.Revoked => "ملغية",
+                        CertificateStatus.Expired => "منتهية",
+                        CertificateStatus.Pending => "قيد الإصدار",
+                        _ => cert?.Status.ToString()
+                    })
+                </span>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">رمز التحقق</h5>
+            </div>
+            <div class="card-body">
+                <div class="input-group">
+                    <input type="text" class="form-control" value="@cert?.VerificationCode" id="verificationCode" readonly dir="ltr">
+                    <button class="btn btn-outline-primary" type="button" onclick="copyVerificationCode()" title="نسخ">
+                        <i class="bi bi-clipboard"></i>
+                    </button>
+                </div>
+                <small class="text-muted mt-2 d-block">استخدم هذا الرمز للتحقق من صحة الشهادة</small>
+            </div>
+        </div>
+
+        @if (cert?.Status == CertificateStatus.Valid)
+        {
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <form method="post" asp-action="Revoke" asp-route-id="@cert?.Id" onsubmit="return confirm('هل أنت متأكد من إلغاء هذه الشهادة؟ لا يمكن التراجع عن هذا الإجراء.')">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label class="form-label">سبب الإلغاء</label>
+                            <textarea name="reason" class="form-control" rows="2" placeholder="اختياري"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100">
+                            <i class="bi bi-x-circle"></i> إلغاء الشهادة
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">معلومات الشهادة</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="small text-muted">رقم الشهادة</label>
+                        <p class="fw-medium">@cert?.CertificateNumber</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="small text-muted">رمز التحقق</label>
+                        <p class="fw-medium font-monospace" dir="ltr">@cert?.VerificationCode</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">معلومات الطالب</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <span class="fw-bold text-primary fs-5">@(cert?.Student?.FullName?[0])</span>
+                    </div>
+                    <div>
+                        <h5 class="mb-1">@cert?.Student?.FullName</h5>
+                        <small class="text-muted">@cert?.Student?.Email</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">معلومات الكورس</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="small text-muted">اسم الكورس</label>
+                        <p class="fw-medium">@cert?.Course?.Title</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="small text-muted">كود الكورس</label>
+                        <p class="fw-medium">@cert?.Course?.Code</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">التواريخ</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="small text-muted">تاريخ الإصدار</label>
+                        <p class="fw-medium">@cert?.IssuedAt.ToString("yyyy-MM-dd")</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="small text-muted">تاريخ الانتهاء</label>
+                        <p class="fw-medium">@(cert?.ExpiresAt?.ToString("yyyy-MM-dd") ?? "غير محدد")</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="small text-muted">تم الإصدار بواسطة</label>
+                        <p class="fw-medium">@(cert?.IssuedBy?.FullName ?? "—")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyVerificationCode() {
+            var input = document.getElementById('verificationCode');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(input.value).then(function () {
+                var btn = document.querySelector('#verificationCode + button');
+                btn.innerHTML = '<i class="bi bi-check-lg"></i>';
+                setTimeout(function () {
+                    btn.innerHTML = '<i class="bi bi-clipboard"></i>';
+                }, 2000);
+            });
+        }
+    </script>
+}

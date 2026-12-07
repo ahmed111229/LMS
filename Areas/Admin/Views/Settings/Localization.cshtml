@@ -1,0 +1,97 @@
+﻿@model LocalizationSettings
+@{
+    ViewBag.Title = "اللغة والمنطقة";
+}
+
+<div class="container-fluid py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index")">الإعدادات</a></li>
+            <li class="breadcrumb-item active">اللغة والمنطقة</li>
+        </ol>
+    </nav>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle ms-1"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle ms-1"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0"><i class="bi bi-globe ms-2 text-info"></i>إعدادات اللغة والمنطقة الزمنية</h5>
+        </div>
+        <div class="card-body p-4">
+            <form method="post" asp-action="Localization">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label">اللغة الافتراضية</label>
+                        <select class="form-select" name="DefaultLanguage">
+                            <option value="ar" selected="@(Model.DefaultLanguage == "ar" ? "selected" : null)">العربية</option>
+                            <option value="en" selected="@(Model.DefaultLanguage == "en" ? "selected" : null)">English</option>
+                            <option value="fr" selected="@(Model.DefaultLanguage == "fr" ? "selected" : null)">Français</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">المنطقة الزمنية</label>
+                        <select class="form-select" name="Timezone">
+                            <option value="Africa/Cairo" selected="@(Model.Timezone == "Africa/Cairo" ? "selected" : null)">القاهرة (UTC+2)</option>
+                            <option value="Asia/Riyadh" selected="@(Model.Timezone == "Asia/Riyadh" ? "selected" : null)">الرياض (UTC+3)</option>
+                            <option value="Asia/Dubai" selected="@(Model.Timezone == "Asia/Dubai" ? "selected" : null)">دبي (UTC+4)</option>
+                            <option value="UTC" selected="@(Model.Timezone == "UTC" ? "selected" : null)">UTC</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">اتجاه الكتابة</label>
+                        <select class="form-select" name="Direction">
+                            <option value="rtl" selected="@(Model.Direction == "rtl" ? "selected" : null)">من اليمين لليسار (RTL)</option>
+                            <option value="ltr" selected="@(Model.Direction == "ltr" ? "selected" : null)">من اليسار لليمين (LTR)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">صيغة التاريخ</label>
+                        <select class="form-select" name="DateFormat">
+                            <option value="yyyy-MM-dd" selected="@(Model.DateFormat == "yyyy-MM-dd" ? "selected" : null)">YYYY-MM-DD</option>
+                            <option value="dd/MM/yyyy" selected="@(Model.DateFormat == "dd/MM/yyyy" ? "selected" : null)">DD/MM/YYYY</option>
+                            <option value="MM/dd/yyyy" selected="@(Model.DateFormat == "MM/dd/yyyy" ? "selected" : null)">MM/DD/YYYY</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">صيغة الوقت</label>
+                        <select class="form-select" name="TimeFormat">
+                            <option value="24" selected="@(Model.TimeFormat == "24" ? "selected" : null)">24 ساعة</option>
+                            <option value="12" selected="@(Model.TimeFormat == "12" ? "selected" : null)">12 ساعة (AM/PM)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">العملة الافتراضية</label>
+                        <select class="form-select" name="Currency">
+                            <option value="EGP" selected="@(Model.Currency == "EGP" ? "selected" : null)">جنيه مصري (EGP)</option>
+                            <option value="SAR" selected="@(Model.Currency == "SAR" ? "selected" : null)">ريال سعودي (SAR)</option>
+                            <option value="AED" selected="@(Model.Currency == "AED" ? "selected" : null)">درهم إماراتي (AED)</option>
+                            <option value="USD" selected="@(Model.Currency == "USD" ? "selected" : null)">دولار أمريكي (USD)</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input asp-for="EnableMultiLanguage" class="form-check-input" />
+                            <label asp-for="EnableMultiLanguage" class="form-check-label">تفعيل تعدد اللغات (إظهار مفتاح تبديل اللغة)</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2 ms-1"></i>حفظ الإعدادات</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

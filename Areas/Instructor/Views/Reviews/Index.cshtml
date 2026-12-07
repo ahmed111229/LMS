@@ -1,0 +1,131 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "التقييمات";
+    var reviews = ViewBag.Reviews as List<CourseReview> ?? new();
+    var courses = ViewBag.Courses as List<Course> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="bi bi-star ms-2"></i>التقييمات</h1>
+    <div>
+        <span class="badge bg-info fs-6 me-2">@ViewBag.TotalReviews إجمالي</span>
+        <span class="badge bg-warning fs-6 me-2">@ViewBag.PendingApproval قيد المراجعة</span>
+        <span class="badge bg-success fs-6">@ViewBag.AverageRating.ToString("0.0") معدل</span>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label small">الدورة</label>
+                <select name="courseId" class="form-select" onchange="this.form.submit()">
+                    <option value="">كل الدورات</option>
+                    @foreach (var c in courses)
+                    {
+                        <option value="@c.Id" selected="@(ViewBag.CourseId == c.Id)">@c.Title</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <a asp-action="Index" class="btn btn-outline-secondary w-100"><i class="bi bi-x-circle"></i> إعادة</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>الطالب</th>
+                        <th>الدورة</th>
+                        <th>التقييم</th>
+                        <th>التعليق</th>
+                        <th>الحالة</th>
+                        <th>التاريخ</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (reviews.Count > 0)
+                    {
+                        int i = (ViewBag.CurrentPage - 1) * 20 + 1;
+                        foreach (var r in reviews)
+                        {
+                            <tr>
+                                <td>@(i++)</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                            <span class="small fw-bold text-primary">@(r.IsAnonymous ? "?" : r.Student?.FirstName?[0].ToString() ?? "?")</span>
+                                        </div>
+                                        <span>@(r.IsAnonymous ? "طالب" : r.Student?.FullName ?? "—")</span>
+                                    </div>
+                                </td>
+                                <td>@r.Course?.Title</td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        @for (int s = 1; s <= 5; s++)
+                                        {
+                                            <i class="bi bi-star-fill @(s <= r.Rating ? "text-warning" : "text-muted")"></i>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="small text-muted" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">@(r.Comment ?? "—")</td>
+                                <td>
+                                    <span class="badge bg-@(r.IsApproved ? "success" : "warning") rounded-pill">
+                                        @(r.IsApproved ? "معتمد" : "قيد المراجعة")
+                                    </span>
+                                </td>
+                                <td class="small text-muted">@r.CreatedAt.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        @if (!r.IsApproved)
+                                        {
+                                            <form method="post" asp-action="Approve" asp-route-id="@r.Id" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-outline-success" title="اعتماد"><i class="bi bi-check-lg"></i></button>
+                                            </form>
+                                        }
+                                        <form method="post" asp-action="Delete" asp-route-id="@r.Id" class="d-inline" onsubmit="return confirm('حذف هذا التقييم؟')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger" title="حذف"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="8" class="text-center py-4 text-muted">لا توجد تقييمات</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.TotalPages > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-courseId="@ViewBag.CourseId">السابق</a>
+            </li>
+            @for (int p = 1; p <= ViewBag.TotalPages; p++)
+            {
+                <li class="page-item @(p == ViewBag.CurrentPage ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-courseId="@ViewBag.CourseId">@p</a>
+                </li>
+            }
+            <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-courseId="@ViewBag.CourseId">التالي</a>
+            </li>
+        </ul>
+    </nav>
+}

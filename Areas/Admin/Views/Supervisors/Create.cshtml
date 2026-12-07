@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "إضافة مشرف جديد";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-plus-circle ms-2"></i>إضافة مشرف جديد</h4>
+    <a asp-action="Index" class="btn btn-outline-secondary rounded-3">
+        <i class="bi bi-arrow-right ms-1"></i>عودة
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+        <form method="post" asp-action="Create">
+            @Html.AntiForgeryToken()
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">اختر مستخدم <span class="text-danger">*</span></label>
+                    <select name="userId" class="form-select" required asp-items="ViewBag.Users">
+                        <option value="">-- اختر --</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">المسمى الوظيفي</label>
+                    <input type="text" name="title" class="form-control" placeholder="مشرف تعليمي" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">نبذة</label>
+                    <textarea name="bio" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary px-4 rounded-3">
+                        <i class="bi bi-check-lg ms-1"></i>إضافة
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,101 @@
+@using LMS.Models.Entities
+@{
+    ViewData["Title"] = "الطلاب";
+    var enrollments = ViewBag.Enrollments as List<Enrollment> ?? new();
+    var courses = ViewBag.Courses as List<Course> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-people ms-2"></i>الطلاب</h4>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label small">الدورة</label>
+                <select name="courseId" class="form-select" onchange="this.form.submit()">
+                    <option value="">كل الدورات</option>
+                    @foreach (var c in courses)
+                    {
+                        <option value="@c.Id" selected="@(ViewBag.CourseId == c.Id)">@c.Title</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <a asp-action="Index" class="btn btn-outline-secondary w-100"><i class="bi bi-x-circle"></i> إعادة</a>
+            </div>
+            @if (ViewBag.CourseId != null)
+            {
+                <div class="col-md-2">
+                    <a asp-action="AddStudent" asp-route-courseId="@ViewBag.CourseId" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-lg"></i> إضافة طالب
+                    </a>
+                </div>
+            }
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-0">
+        @if (enrollments.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>الطالب</th>
+                            <th>البريد الإلكتروني</th>
+                            <th>الدورة</th>
+                            <th>تاريخ التسجيل</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < enrollments.Count; i++)
+                        {
+                            var e = enrollments[i];
+                            <tr>
+                                <td>@(i + 1)</td>
+                                <td class="fw-semibold">@e.Student?.FullName</td>
+                                <td>@e.Student?.Email</td>
+                                <td>@e.Course?.Title</td>
+                                <td class="small">@(e.EnrolledAt?.ToString("yyyy-MM-dd") ?? "-")</td>
+                                <td>
+                                    <span class="badge bg-@(e.Status == EnrollmentStatus.Active ? "success" : "warning") rounded-pill">
+                                        @(e.Status == EnrollmentStatus.Active ? "نشط" : "معلق")
+                                    </span>
+                                </td>
+                                <td>
+                                    <form asp-action="RemoveStudent" asp-route-enrollmentId="@e.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('إزالة هذا الطالب من الدورة؟')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="إزالة">
+                                            <i class="bi bi-person-x"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-people fs-1 d-block mb-3"></i>
+                <h5>لا يوجد طلاب</h5>
+                @if (ViewBag.CourseId != null)
+                {
+                    <a asp-action="AddStudent" asp-route-courseId="@ViewBag.CourseId" class="btn btn-primary">
+                        <i class="bi bi-plus-lg ms-1"></i>إضافة طالب
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>

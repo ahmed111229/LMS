@@ -1,0 +1,107 @@
+@model SiteSettings
+@{
+    ViewBag.Title = "الإعدادات العامة";
+}
+
+<div class="container-fluid py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index")">الإعدادات</a></li>
+            <li class="breadcrumb-item active">الإعدادات العامة</li>
+        </ol>
+    </nav>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle ms-1"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle ms-1"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0"><i class="bi bi-sliders2 ms-2"></i>الإعدادات العامة للمنصة</h5>
+        </div>
+        <div class="card-body p-4">
+            <form method="post" asp-action="General" enctype="multipart/form-data">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label">اسم المنصة (عربي)</label>
+                        <input type="text" class="form-control" name="SiteNameAr" value="@Model.SiteNameAr" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">اسم المنصة (إنجليزي)</label>
+                        <input type="text" class="form-control" name="SiteNameEn" value="@Model.SiteNameEn" />
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label">وصف المنصة</label>
+                        <textarea class="form-control" name="SiteDescription" rows="3">@Model.SiteDescription</textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">البريد الإلكتروني الرسمي</label>
+                        <input type="email" class="form-control" name="ContactEmail" value="@Model.ContactEmail" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">رقم الهاتف</label>
+                        <input type="text" class="form-control" name="ContactPhone" value="@Model.ContactPhone" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">العنوان</label>
+                        <input type="text" class="form-control" name="Address" value="@Model.Address" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">رابط فيسبوك</label>
+                        <input type="url" class="form-control" name="FacebookUrl" value="@Model.FacebookUrl" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">رابط تويتر</label>
+                        <input type="url" class="form-control" name="TwitterUrl" value="@Model.TwitterUrl" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">رابط لينكد إن</label>
+                        <input type="url" class="form-control" name="LinkedInUrl" value="@Model.LinkedInUrl" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">شعار المنصة</label>
+                        <input type="file" class="form-control" name="LogoFile" accept="image/*" />
+                        @if (!string.IsNullOrEmpty(Model.LogoUrl))
+                        {
+                            <a href="@Model.LogoUrl" target="_blank" class="form-text d-inline-block mt-1"><i class="bi bi-image ms-1"></i>الشعار الحالي</a>
+                        }
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">أيقونة الموقع (Favicon)</label>
+                        <input type="file" class="form-control" name="FaviconFile" accept="image/*" />
+                        @if (!string.IsNullOrEmpty(Model.FaviconUrl))
+                        {
+                            <a href="@Model.FaviconUrl" target="_blank" class="form-text d-inline-block mt-1"><i class="bi bi-image ms-1"></i>الأيقونة الحالية</a>
+                        }
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input asp-for="IsRegistrationOpen" class="form-check-input" />
+                            <label asp-for="IsRegistrationOpen" class="form-check-label">فتح باب التسجيل للمستخدمين الجدد</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input asp-for="IsMaintenanceMode" class="form-check-input" />
+                            <label asp-for="IsMaintenanceMode" class="form-check-label">وضع الصيانة (تعطيل الموقع للزوار)</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2 ms-1"></i>حفظ الإعدادات</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
